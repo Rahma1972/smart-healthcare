@@ -7,12 +7,10 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.oauth2.jwt.Jwt;
 
-/** Questions posées sur l'appelant d'une opération. */
 public final class Appelant {
 
     private Appelant() { }
 
-    /** Rôles de l'appelant, sans le préfixe ROLE_ ; vide s'il n'est pas authentifié. */
     public static Set<String> roles(Authentication appelant) {
         if (appelant == null || !appelant.isAuthenticated()) {
             return Set.of();
@@ -28,12 +26,6 @@ public final class Appelant {
         return roles(appelant).contains(role);
     }
 
-    /**
-     * Un patient n'accède qu'à ses propres données. Les autres rôles ne sont pas concernés :
-     * leur droit sur l'opération est contrôlé avant, par les règles du service.
-     *
-     * @throws AccessDeniedException (réponse 403) si le patient vise un autre dossier
-     */
     public static void exigerProprietaire(Authentication appelant, String patientId) {
         if (!aLeRole(appelant, Roles.PATIENT)) {
             return;

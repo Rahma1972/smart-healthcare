@@ -43,7 +43,6 @@ public class InterventionController {
         return interventions.cloturer(id);
     }
 
-    /** Champ Intervention.patient : la fiche enrichie part de l'intervention. */
     @PreAuthorize(Acces.SOIGNANT)
     @SchemaMapping
     public FichePatient patient(Intervention intervention) {

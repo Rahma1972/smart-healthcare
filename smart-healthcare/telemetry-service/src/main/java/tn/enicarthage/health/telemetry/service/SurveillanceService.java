@@ -16,11 +16,6 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Limit;
 import org.springframework.stereotype.Service;
 
-/**
- * Cœur de la centrale de surveillance, indépendant de gRPC.
- * Chaque écriture est validée immédiatement par le repository : une alerte est donc
- * enregistrée avant d'être diffusée.
- */
 @Service
 public class SurveillanceService {
     private static final Logger journal = LoggerFactory.getLogger(SurveillanceService.class);
@@ -49,7 +44,6 @@ public class SurveillanceService {
         this.ageMaximalHorsLigne = ageMaximalHorsLigne;
     }
 
-    /** Mesure reçue en direct : enregistrée, diffusée, puis analysée. */
     public Traitement traiterEnDirect(Mesure mesure) {
         verifier(mesure);
         Enregistrement enregistrement = enregistrer(mesure);
@@ -62,10 +56,7 @@ public class SurveillanceService {
                 .orElseGet(() -> new Traitement(false, null));
     }
 
-    /**
-     * Mesure stockée hors ligne puis envoyée plus tard. Un renvoi ne crée pas de doublon,
-     * et seule une anomalie récente déclenche une alerte.
-     */
+
     public Traitement synchroniser(Mesure mesure) {
         verifier(mesure);
         Enregistrement enregistrement = enregistrer(mesure);
@@ -80,7 +71,6 @@ public class SurveillanceService {
         return new Traitement(true, signaler(enregistrement.mesure(), diagnostic.get()));
     }
 
-    /** Envoie les alertes à l'abonné, avec d'abord celles qui n'ont pas été acquittées. */
     public void abonnerAlertes(Abonne<Alerte> abonne, boolean rejouerNonAcquittees) {
         fluxAlertes.abonner(abonne, () -> rejouerNonAcquittees
                 ? alertes.findByAcquitteeFalseOrderByCreeeLeAsc()
@@ -99,7 +89,6 @@ public class SurveillanceService {
         fluxMesures.retirer(abonne);
     }
 
-    /** Acquitter deux fois est sans effet. Renvoie faux si l'alerte n'existe pas. */
     public synchronized boolean acquitter(String alerteId) {
         Optional<Alerte> alerte = alertes.findById(alerteId);
         alerte.filter(a -> !a.isAcquittee()).ifPresent(a -> {
@@ -113,7 +102,6 @@ public class SurveillanceService {
         return mesures.findFirstByPatientIdOrderByHorodatageDesc(patientId);
     }
 
-    /** Alertes les plus récentes, d'un patient ou de tous si l'identifiant est vide. */
     public List<Alerte> alertesRecentes(String patientId, int limite) {
         Limit nombre = Limit.of(limite <= 0 ? LIMITE_PAR_DEFAUT : Math.min(limite, LIMITE_MAXIMALE));
         return patientId.isBlank()
@@ -130,12 +118,6 @@ public class SurveillanceService {
 
     public int nombreAbonnesMesures() { return fluxMesures.nombreAbonnes(); }
 
-    /**
-     * Règle anti-répétition : une alerte du patient est réutilisée si elle a reçu une anomalie
-     * pendant le délai de silence, si sa gravité est au moins égale et si elle couvre les mêmes
-     * natures d'anomalie. Sinon une alerte est créée (première anomalie, aggravation, nouvelle
-     * nature, par exemple une chute, ou nouvel épisode).
-     */
     private synchronized String signaler(Mesure mesure, Diagnostic diagnostic) {
         Instant maintenant = horloge.instant();
         Optional<Alerte> ouverte = alertes
@@ -146,7 +128,6 @@ public class SurveillanceService {
                 .max(Comparator.comparing(Alerte::getGravite).thenComparing(Alerte::getCreeeLe));
         if (ouverte.isPresent()) {
             Alerte alerte = ouverte.get();
-            // Une anomalie moins grave ne prolonge pas une alerte plus grave
             if (alerte.getGravite() == diagnostic.gravite()) {
                 alerte.signalerAnomalie(maintenant);
                 alertes.save(alerte);
@@ -155,7 +136,6 @@ public class SurveillanceService {
         }
         Alerte alerte = new Alerte(mesure.getPatientId(), diagnostic.gravite(),
                 diagnostic.types(), diagnostic.motif(), mesure, maintenant);
-        // L'objet d'origine est conservé : sa mesure est déjà chargée pour la diffusion
         alertes.save(alerte);
         journal.warn("ALERTE {} patient {} : {}", alerte.getGravite(), alerte.getPatientId(),
                 alerte.getMotif());

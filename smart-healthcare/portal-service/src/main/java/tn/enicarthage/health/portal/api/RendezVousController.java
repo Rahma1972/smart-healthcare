@@ -97,17 +97,13 @@ public class RendezVousController {
         return ResponseEntity.noContent().build();
     }
 
-    /** Le rendez-vous, après vérification qu'il appartient bien au patient qui le demande. */
     private RendezVous duPatient(Long id, Authentication appelant) {
         RendezVous rdv = service.lire(id);
         Appelant.exigerProprietaire(appelant, rdv.getPatient().getId());
         return rdv;
     }
 
-    /**
-     * Le processus (rôle SERVICE) réserve seulement en urgence, pour une alerte ; un patient
-     * réserve pour lui-même, sans identifiant d'alerte.
-     */
+
     private static void controlerReservation(NouveauRendezVous demande, Authentication appelant) {
         if (Appelant.aLeRole(appelant, Roles.SERVICE)) {
             if (demande.alerteId() == null) {

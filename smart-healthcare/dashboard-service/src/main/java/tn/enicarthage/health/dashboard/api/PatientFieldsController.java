@@ -14,10 +14,7 @@ import tn.enicarthage.health.dashboard.domain.Prescription;
 import tn.enicarthage.health.dashboard.service.FichePatient;
 import tn.enicarthage.health.dashboard.service.PatientService;
 
-/**
- * Resolvers des champs de Patient lus dans un autre service (chapitre 6 : un resolver par
- * champ). Chacun n'est exécuté que si le champ figure dans la requête.
- */
+
 @Controller
 @SchemaMapping(typeName = "Patient")
 public class PatientFieldsController {
@@ -27,7 +24,6 @@ public class PatientFieldsController {
         this.patients = patients;
     }
 
-    // ------------------------------------------------ Dossier certifié (SOAP)
 
     @PreAuthorize(Acces.IDENTITE)
     @SchemaMapping
@@ -72,7 +68,6 @@ public class PatientFieldsController {
         return patients.historique(p.getId(), depuis, limite == null ? 10 : limite);
     }
 
-    // ------------------------------------------------ Portail patient (REST)
 
     @PreAuthorize(Acces.MEDECIN)
     @SchemaMapping
@@ -104,7 +99,6 @@ public class PatientFieldsController {
         return patients.traitementEnCours(p.getId());
     }
 
-    // ------------------------------------------------ Télémétrie (gRPC)
 
     @PreAuthorize(Acces.SOIGNANT)
     @SchemaMapping

@@ -18,7 +18,6 @@ import tn.enicarthage.health.dashboard.domain.TypeIntervention;
 import tn.enicarthage.health.dashboard.repository.InterventionRepository;
 import tn.enicarthage.health.dashboard.repository.SuiviCliniqueRepository;
 
-/** Données entièrement fictives, mêmes identifiants patients que les autres services. */
 @Configuration
 public class DonneesDemo {
 
@@ -38,25 +37,20 @@ public class DonneesDemo {
         };
     }
 
-    /**
-     * Fiches d'intervention déjà présentes au premier démarrage, pour que la liste du médecin
-     * ne soit pas vide. Désactivable par {@code dashboard.demo.interventions=false} (tests).
-     */
+
     @Bean
     @ConditionalOnProperty(name = "dashboard.demo.interventions", havingValue = "true",
             matchIfMissing = true)
     CommandLineRunner initialiserInterventions(InterventionRepository interventions) {
         return args -> {
             Instant maintenant = Instant.now();
-            // Chaque fiche n'est créée qu'une fois, et une fiche ouverte seulement si le patient
-            // n'en a pas déjà une (une seule fiche ouverte par patient)
+
             creerSiAbsente(interventions, fiche("DEMO-FICHE-0002", "PAT-0002", "DEMO-ALERTE-0002",
                     Gravite.MODEREE, TypeIntervention.RENDEZ_VOUS, StatutCouverture.VALIDEE,
                     "demo-rdv-2", maintenant.minus(Duration.ofHours(2))), null);
             creerSiAbsente(interventions, fiche("DEMO-FICHE-0004", "PAT-0004", "DEMO-ALERTE-0004",
                     Gravite.MODEREE, TypeIntervention.RENDEZ_VOUS, StatutCouverture.A_REGULARISER,
                     "demo-rdv-4", maintenant.minus(Duration.ofMinutes(45))), null);
-            // Deux fiches clôturées (historique)
             creerSiAbsente(interventions, fiche("DEMO-FICHE-0003", "PAT-0003", "DEMO-ALERTE-0003",
                     Gravite.CRITIQUE, TypeIntervention.AMBULANCE, StatutCouverture.VALIDEE,
                     "demo-amb-3", maintenant.minus(Duration.ofDays(3))),
@@ -68,7 +62,6 @@ public class DonneesDemo {
         };
     }
 
-    /** {@code clotureLe} non nul : la fiche est enregistrée clôturée à cette date. */
     private static void creerSiAbsente(InterventionRepository interventions, Intervention fiche,
                                        Instant clotureLe) {
         if (interventions.existsById(fiche.getId())) {

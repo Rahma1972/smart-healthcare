@@ -11,18 +11,15 @@
   <artifactId>portal-service</artifactId>
 
   <dependencies>
-    <!-- Sécurité : vérification du jeton et rôles -->
     <dependency>
       <groupId>tn.enicarthage.health</groupId>
       <artifactId>security-commons</artifactId>
       <version>${project.version}</version>
     </dependency>
-    <!-- Spring MVC : DispatcherServlet, @RestController, JSON avec Jackson -->
     <dependency>
       <groupId>org.springframework.boot</groupId>
       <artifactId>spring-boot-starter-web</artifactId>
     </dependency>
-    <!-- Représentation XML (règle RESTful n° 3) -->
     <dependency>
       <groupId>com.fasterxml.jackson.dataformat</groupId>
       <artifactId>jackson-dataformat-xml</artifactId>
@@ -35,7 +32,6 @@
       <groupId>org.springframework.boot</groupId>
       <artifactId>spring-boot-starter-data-jpa</artifactId>
     </dependency>
-    <!-- Documentation OpenAPI et Swagger UI -->
     <dependency>
       <groupId>org.springdoc</groupId>
       <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>

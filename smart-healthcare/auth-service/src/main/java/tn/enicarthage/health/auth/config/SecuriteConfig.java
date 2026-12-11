@@ -10,14 +10,14 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 
-/** La connexion, la clé publique et le contrat sont publics ; le reste est fermé. */
+
 @Configuration
 public class SecuriteConfig {
 
     @Bean
     SecurityFilterChain securite(HttpSecurity http) throws Exception {
         return http
-                // Aucun cookie de session : la protection CSRF est sans objet
+
                 .csrf(AbstractHttpConfigurer::disable)
                 .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(a -> a

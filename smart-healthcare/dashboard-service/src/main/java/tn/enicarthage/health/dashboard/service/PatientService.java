@@ -21,7 +21,6 @@ import tn.enicarthage.health.dashboard.domain.RequeteInvalideException;
 import tn.enicarthage.health.dashboard.domain.SuiviClinique;
 import tn.enicarthage.health.dashboard.repository.SuiviCliniqueRepository;
 
-/** Consultation : composition des données locales et de celles des trois autres services. */
 @Service
 public class PatientService {
     private static final int LIMITE_MAXIMALE = 100;
@@ -45,7 +44,6 @@ public class PatientService {
         return suivis.findById(patientId).map(this::fiche);
     }
 
-    /** Filtrage dynamique sans tenir compte de la casse. */
     public List<FichePatient> filtrer(FiltrePatient filtre) {
         FiltrePatient criteres = filtre == null ? new FiltrePatient(null, null, null) : filtre;
         Example<SuiviClinique> exemple = Example.of(SuiviClinique.modele(criteres),
@@ -62,7 +60,6 @@ public class PatientService {
         return telemetrie.alertesRecentes(patientId, limite);
     }
 
-    /** Prescriptions sans date de fin, ou dont la fin n'est pas dépassée. */
     public List<Prescription> traitementEnCours(String patientId) {
         LocalDate aujourdhui = LocalDate.now(horloge);
         return portail.prescriptions(patientId).stream()
@@ -70,7 +67,6 @@ public class PatientService {
                 .toList();
     }
 
-    /** Actes certifiés, du plus récent au plus ancien. */
     public List<Acte> historique(String patientId, String depuis, int limite) {
         verifier(limite);
         return dossiers.historique(patientId, depuis).stream()

@@ -30,7 +30,6 @@ import tn.enicarthage.health.orchestrator.domain.StatutIntervention;
 import tn.enicarthage.health.orchestrator.domain.StatutProcessus;
 import tn.enicarthage.health.orchestrator.repository.InstanceRepository;
 
-/** Remplaçants des quatre services, de la base et de l'horloge pour les tests. */
 final class Doubles {
 
     private Doubles() { }
@@ -120,7 +119,6 @@ final class Doubles {
         }
     }
 
-    /** Comme le vrai portail : une seule ressource par alerte. */
     static final class Portail implements PortailClient {
         final Map<String, String> ambulances = new ConcurrentHashMap<>();
         final Map<String, String> rendezVous = new ConcurrentHashMap<>();
@@ -150,7 +148,6 @@ final class Doubles {
         }
     }
 
-    /** Comme le vrai tableau de bord : une seule fiche ouverte par patient. */
     static final class Tableau implements TableauDeBordClient {
         final Map<String, List<Fiche>> fiches = new ConcurrentHashMap<>();
         volatile boolean arrete;

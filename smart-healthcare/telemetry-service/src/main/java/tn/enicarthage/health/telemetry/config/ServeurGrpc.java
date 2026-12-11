@@ -15,7 +15,6 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.SmartLifecycle;
 import org.springframework.stereotype.Component;
 
-/** Démarre et arrête le serveur gRPC avec l'application (ServerBuilder, chapitre 7). */
 @Component
 public class ServeurGrpc implements SmartLifecycle {
     private static final Logger journal = LoggerFactory.getLogger(ServeurGrpc.class);
@@ -70,7 +69,6 @@ public class ServeurGrpc implements SmartLifecycle {
         return serveur != null;
     }
 
-    /** Port réellement ouvert (utile quand le port configuré vaut 0, dans les tests). */
     public int getPort() {
         return serveur.getPort();
     }

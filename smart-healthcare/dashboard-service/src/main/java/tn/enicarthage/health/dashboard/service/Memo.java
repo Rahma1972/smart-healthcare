@@ -2,10 +2,7 @@ package tn.enicarthage.health.dashboard.service;
 
 import java.util.function.Supplier;
 
-/**
- * Appelle la source au premier besoin seulement, puis réutilise le résultat (ou l'erreur).
- * Plusieurs champs d'un même patient ne coûtent ainsi qu'un appel distant.
- */
+
 public final class Memo<T> implements Supplier<T> {
     private Supplier<T> source;
     private T valeur;

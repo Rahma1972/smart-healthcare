@@ -21,11 +21,7 @@ import org.springframework.security.web.util.matcher.RequestMatcher;
 import reactor.core.publisher.Mono;
 import tn.enicarthage.health.security.Jetons;
 
-/**
- * GraphQL n'a qu'une adresse : HTTP exige seulement un jeton valable, le rôle est contrôlé
- * champ par champ avec {@code @PreAuthorize} sur les resolvers. Un champ refusé vaut null,
- * avec une erreur FORBIDDEN ; le reste de la réponse est renvoyé.
- */
+
 @Configuration
 @EnableWebSecurity
 @EnableMethodSecurity
@@ -34,11 +30,9 @@ public class SecuriteConfig {
     @Bean
     SecurityFilterChain securite(HttpSecurity http) throws Exception {
         return http
-                // Le jeton est dans un en-tête, jamais dans un cookie : CSRF sans objet
                 .csrf(AbstractHttpConfigurer::disable)
                 .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(a -> a
-                        // ASYNC : seconde phase d'une requête GraphQL déjà contrôlée
                         .dispatcherTypeMatchers(DispatcherType.ERROR, DispatcherType.ASYNC)
                         .permitAll()
                         .requestMatchers(pagesPubliques()).permitAll()
@@ -49,12 +43,7 @@ public class SecuriteConfig {
                 .build();
     }
 
-    /**
-     * Abonnements : un navigateur ne peut pas ajouter d'en-tête à l'ouverture d'un
-     * WebSocket, le jeton arrive donc dans le message connection_init
-     * ({@code {"Authorization": "Bearer ..."}}). Sans jeton valable, la connexion est fermée
-     * (code 4401).
-     */
+
     @Bean
     WebSocketGraphQlInterceptor jetonDesAbonnements(JwtDecoder decodeur) {
         AuthenticationExtractor porteur = new BearerTokenAuthenticationExtractor();
@@ -67,7 +56,6 @@ public class SecuriteConfig {
                 obligatoire, new ProviderManager(verification));
     }
 
-    /** L'interface de test GraphiQL et le schéma (le contrat). */
     private static RequestMatcher pagesPubliques() {
         return requete -> "GET".equals(requete.getMethod())
                 && (requete.getRequestURI().startsWith("/graphiql")

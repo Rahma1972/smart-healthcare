@@ -40,7 +40,6 @@ public class CreneauService {
                 .orElseThrow(() -> new RessourceIntrouvableException("Créneau inconnu : " + id));
     }
 
-    /** Créneaux libres à venir, filtrés au besoin par médecin et par jour. */
     public List<Creneau> disponibles(String medecinId, LocalDate jour) {
         LocalDateTime maintenant = LocalDateTime.now(horloge);
         LocalDateTime du = maintenant;

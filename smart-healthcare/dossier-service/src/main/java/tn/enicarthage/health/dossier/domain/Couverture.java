@@ -32,7 +32,6 @@ public class Couverture {
         this.dateFin = dateFin;
     }
 
-    /** Bornes incluses. */
     public boolean couvre(LocalDate date) {
         return !date.isBefore(dateDebut) && !date.isAfter(dateFin);
     }

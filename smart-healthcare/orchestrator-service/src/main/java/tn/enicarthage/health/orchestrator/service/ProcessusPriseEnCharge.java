@@ -28,15 +28,6 @@ import tn.enicarthage.health.orchestrator.domain.StatutProcessus;
 import tn.enicarthage.health.orchestrator.domain.TypeIntervention;
 import tn.enicarthage.health.orchestrator.repository.InstanceRepository;
 
-/**
- * Processus métier « prise en charge d'une alerte ». Les activités reprennent le chapitre 2 :
- * réception (receive), invocations (invoke) et choix selon la gravité (switch). Les services
- * ne s'appellent pas entre eux pour agir : seul ce processus les enchaîne.
- *
- * <p>L'état est enregistré après chaque activité. Une activité interrompue peut être rejouée :
- * l'identifiant d'alerte empêche les doublons dans le portail, et le tableau de bord met à
- * jour la fiche ouverte du patient.
- */
 @Service
 public class ProcessusPriseEnCharge {
     static final String ACTE_CRITIQUE = "URG-DOM";
@@ -67,7 +58,6 @@ public class ProcessusPriseEnCharge {
         this.horloge = horloge;
     }
 
-    /** Réception : une instance par alerte, même si l'alerte est reçue plusieurs fois. */
     public synchronized InstanceProcessus recevoir(AlerteRecue alerte) {
         Optional<InstanceProcessus> connue = instances.findById(alerte.alerteId());
         if (connue.isEmpty()) {
@@ -83,13 +73,11 @@ public class ProcessusPriseEnCharge {
         return instances.save(instance);
     }
 
-    /** Instances dont une activité est à exécuter maintenant. */
     public List<InstanceProcessus> aExecuter() {
         return instances.findByStatutInAndProchaineTentativeLessThanEqualOrderByRecueLeAsc(
                 ACTIFS, horloge.instant());
     }
 
-    /** Enchaîne les activités jusqu'à la fin ou jusqu'à une attente. */
     public void executer(String alerteId) {
         InstanceProcessus instance = instances.findById(alerteId).orElse(null);
         while (instance != null && instance.aExecuter(horloge.instant())) {
@@ -109,9 +97,6 @@ public class ProcessusPriseEnCharge {
         }
     }
 
-    // ------------------------------------------------- 1. Assurance (SOAP)
-
-    /** L'assurance ne bloque jamais une urgence : en cas de doute, à régulariser. */
     private void verifierCouverture(InstanceProcessus instance) {
         String acte = instance.getGravite() == Gravite.CRITIQUE ? ACTE_CRITIQUE : ACTE_MODERE;
         Couverture couverture;
@@ -127,14 +112,12 @@ public class ProcessusPriseEnCharge {
                 couverture.statut(), acte, couverture.motif());
     }
 
-    // ------------------------------------------------- 2. Choix et action (REST)
 
     private void intervenir(InstanceProcessus instance) {
         List<Fiche> fiches;
         try {
             fiches = tableau.fiches(instance.getPatientId());
         } catch (ServiceIndisponibleException e) {
-            // L'action n'attend pas le tableau de bord
             journal.warn("[{}] {}", instance.getAlerteId(), e.getMessage());
             interventionSansTableau(instance);
             return;
@@ -146,7 +129,6 @@ public class ProcessusPriseEnCharge {
             return;
         }
         Optional<Fiche> ouverte = ouverte(fiches);
-        // Une seule intervention ouverte par patient : pas de seconde demande si elle suffit
         if (ouverte.isPresent() && ouverte.get().statut() == StatutIntervention.OUVERTE
                 && auMoinsAussiGrave(ouverte.get().gravite(), instance.getGravite())) {
             Fiche fiche = ouverte.get();
@@ -156,14 +138,12 @@ public class ProcessusPriseEnCharge {
                     fiche.type(), fiche.referenceExterne());
             return;
         }
-        // Une fiche critique encore incomplète n'est pas rétrogradée
         Gravite retenue = ouverte.map(Fiche::gravite)
                 .filter(g -> auMoinsAussiGrave(g, instance.getGravite()))
                 .orElse(instance.getGravite());
         demanderAuPortail(instance, retenue);
     }
 
-    /** Sans accès aux fiches, seules les actions pas encore terminées sont connues. */
     private void interventionSansTableau(InstanceProcessus instance) {
         Optional<InstanceProcessus> existante = instances
                 .findByPatientIdAndStatutIn(instance.getPatientId(), ACTIFS).stream()
@@ -209,14 +189,12 @@ public class ProcessusPriseEnCharge {
         }
     }
 
-    /** Le médecin voit l'alerte même si l'action n'a pas encore abouti. */
     private void signalerIncomplete(InstanceProcessus instance, Gravite retenue,
                                     TypeIntervention type) {
         try {
             instance.ficheIncompletePubliee(publierIncomplete(instance, retenue, type).id());
             journal.warn("[{}] Fiche INCOMPLETE publiée", instance.getAlerteId());
         } catch (ServiceIndisponibleException e) {
-            // Retentée à la prochaine tentative
             journal.warn("[{}] {}", instance.getAlerteId(), e.getMessage());
         }
     }
@@ -228,11 +206,9 @@ public class ProcessusPriseEnCharge {
                 StatutIntervention.INCOMPLETE, null));
     }
 
-    // ------------------------------------------------- 3. Fiche (GraphQL)
 
     private void publier(InstanceProcessus instance) {
         String patientId = instance.getPatientId();
-        // Le tableau de bord remplace le contenu reçu : ne jamais rétrograder une fiche
         DemandeFiche demande = ouverte(tableau.fiches(patientId))
                 .filter(f -> f.gravite().compareTo(instance.getGraviteIntervention()) > 0)
                 .map(f -> new DemandeFiche(patientId, instance.getAlerteId(), f.gravite(),
@@ -246,7 +222,6 @@ public class ProcessusPriseEnCharge {
         journal.info("[{}] Fiche {} publiée", instance.getAlerteId(), fiche.id());
     }
 
-    // ------------------------------------------------- 4. Acquittement (gRPC)
 
     private void acquitter(InstanceProcessus instance) {
         if (!telemetrie.acquitter(instance.getAlerteId())) {
@@ -256,7 +231,6 @@ public class ProcessusPriseEnCharge {
         journal.info("[{}] Processus {}", instance.getAlerteId(), instance.getStatut());
     }
 
-    // ------------------------------------------------- Outils
 
     private void differer(InstanceProcessus instance, RuntimeException cause) {
         Instant quand = horloge.instant()

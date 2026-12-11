@@ -7,7 +7,6 @@ import org.apache.cxf.message.Message;
 import org.apache.cxf.phase.AbstractPhaseInterceptor;
 import org.apache.cxf.phase.Phase;
 
-/** Ajoute « Authorization: Bearer » à l'en-tête HTTP des appels SOAP (intercepteur CXF). */
 public class JetonSoap extends AbstractPhaseInterceptor<Message> {
     private final JetonService jetons;
 

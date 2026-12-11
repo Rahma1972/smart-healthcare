@@ -8,7 +8,6 @@ import tn.enicarthage.health.telemetry.domain.Mesure;
 import tn.enicarthage.health.telemetry.service.DetecteurSeuils;
 import tn.enicarthage.health.telemetry.service.Diagnostic;
 
-/** Vérifie chaque borne du tableau des seuils de l'étape 1. */
 class DetecteurSeuilsTest {
 
     private final DetecteurSeuils detecteur = new DetecteurSeuils();

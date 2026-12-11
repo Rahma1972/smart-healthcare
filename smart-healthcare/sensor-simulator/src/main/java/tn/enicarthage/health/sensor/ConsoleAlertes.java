@@ -13,10 +13,7 @@ import java.util.Iterator;
 import java.util.Set;
 import java.util.concurrent.TimeUnit;
 
-/**
- * Client de démonstration : affiche les alertes en direct (flux serveur, stub bloquant),
- * en attendant l'orchestrateur. Options : --serveur, --cle-service, --acquitter=true.
- */
+
 public class ConsoleAlertes {
     public static void main(String[] args) throws InterruptedException {
         Options options = new Options(args, Set.of("serveur", "cle-service", "acquitter"));

@@ -25,7 +25,6 @@ import java.util.List;
 import java.util.function.Supplier;
 import org.springframework.stereotype.Component;
 
-/** Service SOAP. Le WSDL est généré à partir de ces annotations (approche bottom-up). */
 @Component
 @WebService(serviceName = "DossierService", portName = "DossierPort", name = "DossierPortType",
         targetNamespace = DossierWebService.NS)
@@ -99,7 +98,6 @@ public class DossierWebService {
                 metier.comparerGaranties(patientId, codeActe, a, b)));
     }
 
-    /** Dates échangées au format AAAA-MM-JJ ; une valeur vide signifie « non renseignée ». */
     private static LocalDate date(String valeur) {
         if (valeur == null || valeur.isBlank()) {
             return null;
@@ -111,7 +109,6 @@ public class DossierWebService {
         }
     }
 
-    /** Traduit les erreurs métier en SOAP Fault. */
     private static <T> T executer(Supplier<T> action)
             throws PatientInconnuFault, RequeteInvalideFault {
         try {

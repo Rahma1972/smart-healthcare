@@ -6,11 +6,7 @@ import jakarta.jws.WebResult;
 import jakarta.jws.WebService;
 import jakarta.xml.bind.annotation.XmlElement;
 
-/**
- * Interface du service SOAP vue par le client : l'équivalent du PortType que wsimport génère
- * depuis le WSDL (chapitre 4), limité aux deux opérations utilisées par le processus.
- * Les noms doivent rester identiques à ceux du WSDL.
- */
+
 @WebService(name = "DossierPortType", targetNamespace = DossierPortType.NS)
 public interface DossierPortType {
     String NS = "http://healthcare.enicarthage.tn/dossier/v1";

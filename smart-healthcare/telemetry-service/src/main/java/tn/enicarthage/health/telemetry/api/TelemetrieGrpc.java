@@ -29,10 +29,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
-/**
- * Implémentation du contrat telemetrie.proto : la classe hérite de la base générée
- * (chapitre 7) et délègue les règles à {@link SurveillanceService}.
- */
 @Component
 public class TelemetrieGrpc extends TelemetrieServiceGrpc.TelemetrieServiceImplBase {
     private static final Logger journal = LoggerFactory.getLogger(TelemetrieGrpc.class);
@@ -44,8 +40,6 @@ public class TelemetrieGrpc extends TelemetrieServiceGrpc.TelemetrieServiceImplB
         this.surveillance = surveillance;
         this.horloge = horloge;
     }
-
-    // ---------------------------------------------------------------- Flux bidirectionnel
 
     @Override
     public StreamObserver<Constante> envoyerConstantes(StreamObserver<Accuse> reponses) {
@@ -70,7 +64,6 @@ public class TelemetrieGrpc extends TelemetrieServiceGrpc.TelemetrieServiceImplB
         };
     }
 
-    // ---------------------------------------------------------------- Flux client
 
     @Override
     public StreamObserver<Constante> synchroniserMesures(
@@ -91,7 +84,6 @@ public class TelemetrieGrpc extends TelemetrieServiceGrpc.TelemetrieServiceImplB
 
             @Override
             void terminer() {
-                // Une seule réponse, après la fin du flux du client
                 reponse.onNext(ResumeSynchronisation.newBuilder()
                         .setMesuresRecues(recues)
                         .setAnomaliesDetectees(anomalies)
@@ -101,7 +93,6 @@ public class TelemetrieGrpc extends TelemetrieServiceGrpc.TelemetrieServiceImplB
         };
     }
 
-    // ---------------------------------------------------------------- Flux serveur
 
     @Override
     public void sAbonnerAlertes(AbonnementRequest requete, StreamObserver<Alerte> reponses) {
@@ -129,7 +120,6 @@ public class TelemetrieGrpc extends TelemetrieServiceGrpc.TelemetrieServiceImplB
                 () -> surveillance.abonnerMesures(abonne));
     }
 
-    // ---------------------------------------------------------------- Appels unaires
 
     @Override
     public void acquitterAlerte(AcquittementRequest requete,
@@ -163,11 +153,9 @@ public class TelemetrieGrpc extends TelemetrieServiceGrpc.TelemetrieServiceImplB
         reponse.onCompleted();
     }
 
-    // ---------------------------------------------------------------- Outils
 
     private Mesure mesureAutorisee(Constante constante, Capteur capteur) {
         Mesure mesure = Conversions.versMesure(constante, horloge);
-        // Un capteur ne peut envoyer que ses mesures, pour son patient
         if (!mesure.getCapteurId().equals(capteur.getId())
                 || !mesure.getPatientId().equals(capteur.getPatientId())) {
             throw Status.PERMISSION_DENIED
@@ -179,7 +167,6 @@ public class TelemetrieGrpc extends TelemetrieServiceGrpc.TelemetrieServiceImplB
 
     private static <T> void diffuser(StreamObserver<T> reponses, Runnable desabonner,
                                      Runnable abonner) {
-        // Quand le client annule ou se déconnecte, l'abonné est retiré
         ((ServerCallStreamObserver<T>) reponses).setOnCancelHandler(desabonner);
         try {
             abonner.run();
@@ -194,7 +181,6 @@ public class TelemetrieGrpc extends TelemetrieServiceGrpc.TelemetrieServiceImplB
         reponses.onError(Status.INVALID_ARGUMENT.withDescription(raison).asRuntimeException());
     }
 
-    /** Abonné d'un flux serveur : filtre, convertit puis envoie par onNext. */
     private static final class AbonneGrpc<E, M> implements Abonne<E> {
         private final StreamObserver<M> flux;
         private final Function<E, M> conversion;
@@ -220,10 +206,6 @@ public class TelemetrieGrpc extends TelemetrieServiceGrpc.TelemetrieServiceImplB
         }
     }
 
-    /**
-     * Réception d'un flux de mesures. Les trois callbacks du StreamObserver (chapitre 7) sont
-     * gérés ici ; après une erreur, les messages suivants sont ignorés.
-     */
     private abstract static class FluxEntrant<R> implements StreamObserver<Constante> {
         private final StreamObserver<R> reponses;
         private boolean ferme;
@@ -276,7 +258,6 @@ public class TelemetrieGrpc extends TelemetrieServiceGrpc.TelemetrieServiceImplB
             try {
                 reponses.onError(erreur);
             } catch (RuntimeException e) {
-                // Appel déjà annulé par le client
             }
         }
     }

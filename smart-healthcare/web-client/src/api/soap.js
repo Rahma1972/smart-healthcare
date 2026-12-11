@@ -29,7 +29,6 @@ function enveloppe(operation, champs) {
   );
 }
 
-/** Lit un élément par son nom local, quel que soit l'espace de noms. */
 function texte(noeud, nom) {
   return noeud.getElementsByTagNameNS("*", nom)[0]?.textContent ?? null;
 }
@@ -38,7 +37,6 @@ function lire(xml) {
   return new DOMParser().parseFromString(xml, "text/xml");
 }
 
-/** verifierDroitsCNAM : { droitsValides, tauxRemboursement, motif } */
 export async function verifierDroits(jeton, patientId, codeActe, dateSoin) {
   const xml = await appelerXml(ENDPOINT, {
     jeton,
@@ -62,7 +60,6 @@ function option(doc, nom) {
   };
 }
 
-/** comparerGaranties : taux et montants de deux prises en charge, et l'écart de part CNAM */
 export async function comparerGaranties(jeton, patientId, codeActe, priseEnChargeA, priseEnChargeB) {
   const xml = await appelerXml(ENDPOINT, {
     jeton,

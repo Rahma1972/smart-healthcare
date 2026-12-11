@@ -4,7 +4,7 @@ import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 
-/** Un compte. Le mot de passe n'est jamais enregistré en clair. */
+
 @Entity
 public class Utilisateur {
     @Id
@@ -13,7 +13,7 @@ public class Utilisateur {
     private String motDePasseHache;
     @Column(nullable = false)
     private String role;
-    /** Renseigné seulement pour un patient. */
+
     private String patientId;
 
     protected Utilisateur() { }

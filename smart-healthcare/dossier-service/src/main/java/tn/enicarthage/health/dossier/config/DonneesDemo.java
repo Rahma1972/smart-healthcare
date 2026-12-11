@@ -14,7 +14,6 @@ import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
-/** Données entièrement fictives, créées au premier démarrage. */
 @Configuration
 public class DonneesDemo {
 
@@ -44,7 +43,6 @@ public class DonneesDemo {
             couvertures.save(new Couverture(p1, PriseEnCharge.PUBLIQUE, debut, fin));
             couvertures.save(new Couverture(p2, PriseEnCharge.PRIVEE, debut, fin));
             couvertures.save(new Couverture(p3, PriseEnCharge.REMBOURSEMENT, debut, fin));
-            // Couverture expirée : cas « à régulariser »
             couvertures.save(new Couverture(p4, PriseEnCharge.PUBLIQUE,
                     LocalDate.of(2024, 1, 1), LocalDate.of(2024, 12, 31)));
 

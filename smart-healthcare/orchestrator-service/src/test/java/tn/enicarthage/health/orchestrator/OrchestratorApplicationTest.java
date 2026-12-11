@@ -13,10 +13,7 @@ import tn.enicarthage.health.orchestrator.domain.InstanceProcessus;
 import tn.enicarthage.health.orchestrator.domain.StatutProcessus;
 import tn.enicarthage.health.orchestrator.repository.InstanceRepository;
 
-/**
- * Démarrage complet : configuration, clients et requêtes JPA. Toutes les adresses sont
- * neutralisées pour ne jamais agir sur des services réellement lancés.
- */
+
 @SpringBootTest(properties = {
         "spring.datasource.url=jdbc:h2:mem:orchestrateur;DB_CLOSE_DELAY=-1",
         "services.dossier.url=http://localhost:1/ws/dossier",

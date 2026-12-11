@@ -3,10 +3,6 @@ package tn.enicarthage.health.sensor;
 import tn.enicarthage.health.telemetry.Constante;
 import java.util.Random;
 
-/**
- * Valeurs biométriques inventées. Chaque scénario commence normalement ; l'anomalie dure
- * de la 6e à la 15e mesure de chaque cycle de 30, puis les valeurs redeviennent normales.
- */
 enum Scenario {
     NORMAL, MODERE, CARDIAQUE, RESPIRATOIRE, CHUTE;
 
@@ -17,8 +13,6 @@ enum Scenario {
     static Scenario lire(String nom) {
         return valueOf(nom.trim().toUpperCase());
     }
-
-    /** Complète la mesure numéro n (à partir de 0). */
     void remplir(Constante.Builder mesure, int n, Random hasard) {
         int rang = n % CYCLE;
         boolean anomalie = rang >= DEBUT && rang < FIN;
@@ -39,7 +33,6 @@ enum Scenario {
         mesure.setFrequenceCardiaque(fc)
                 .setSpo2(spo2)
                 .setFrequenceRespiratoire(fr)
-                // La chute est un événement ponctuel
                 .setChute(this == CHUTE && rang == DEBUT);
     }
 

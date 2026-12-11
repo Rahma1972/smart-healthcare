@@ -6,7 +6,6 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.List;
 
-/** Calculs en dinars, arrondis au millime. */
 public final class CalculFeuille {
     private CalculFeuille() { }
 

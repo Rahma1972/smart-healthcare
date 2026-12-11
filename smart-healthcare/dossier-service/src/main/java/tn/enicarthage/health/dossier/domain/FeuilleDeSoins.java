@@ -34,7 +34,6 @@ public class FeuilleDeSoins {
     @Column(length = 64)
     private String empreinte;
 
-    /** Document XML validé par le XSD, base de l'empreinte. */
     @Lob
     private String contenuXml;
 

@@ -23,7 +23,6 @@ public class Creneau {
     private int dureeMinutes;
     private boolean disponible = true;
 
-    /** Verrou optimiste : deux réservations simultanées ne peuvent pas réussir toutes les deux. */
     @Version
     private long version;
 

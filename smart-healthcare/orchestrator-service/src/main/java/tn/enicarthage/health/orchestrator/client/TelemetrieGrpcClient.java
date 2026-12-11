@@ -18,7 +18,6 @@ import tn.enicarthage.health.telemetry.AcquittementRequest;
 import tn.enicarthage.health.telemetry.Alerte;
 import tn.enicarthage.health.telemetry.TelemetrieServiceGrpc;
 
-/** Flux serveur SAbonnerAlertes et appel unaire AcquitterAlerte (chapitre 7). */
 public class TelemetrieGrpcClient implements TelemetrieClient {
     static final String NOM_ABONNE = "orchestrateur";
     private static final Metadata.Key<String> CLE_SERVICE =
@@ -42,7 +41,6 @@ public class TelemetrieGrpcClient implements TelemetrieClient {
                 .setAbonne(NOM_ABONNE)
                 .setRejouerNonAcquittees(true)
                 .build();
-        // Annuler ce contexte annule l'appel : le serveur retire alors l'abonné
         Context.CancellableContext contexte = Context.ROOT.withCancellation();
         contexte.run(() -> TelemetrieServiceGrpc.newStub(canal).sAbonnerAlertes(demande,
                 new StreamObserver<Alerte>() {
@@ -85,7 +83,6 @@ public class TelemetrieGrpcClient implements TelemetrieClient {
     }
 
     private static AlerteRecue convertir(Alerte a) {
-        // Une gravité non reconnue est traitée comme critique, par prudence
         Gravite gravite = a.getGravite() == tn.enicarthage.health.telemetry.Gravite.MODEREE
                 ? Gravite.MODEREE : Gravite.CRITIQUE;
         return new AlerteRecue(a.getAlerteId(), a.getPatientId(), gravite, a.getMotif());

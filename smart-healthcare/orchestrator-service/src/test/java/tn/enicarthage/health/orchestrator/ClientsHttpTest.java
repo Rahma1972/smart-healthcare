@@ -27,7 +27,6 @@ import tn.enicarthage.health.orchestrator.domain.StatutCouverture;
 import tn.enicarthage.health.orchestrator.domain.StatutIntervention;
 import tn.enicarthage.health.orchestrator.domain.TypeIntervention;
 
-/** Les clients REST et GraphQL face à des réponses HTTP simulées. */
 class ClientsHttpTest {
     private static final String AMBULANCES = "http://portail/api/portal/ambulances";
     private static final String GRAPHQL = "http://tableau/graphql";

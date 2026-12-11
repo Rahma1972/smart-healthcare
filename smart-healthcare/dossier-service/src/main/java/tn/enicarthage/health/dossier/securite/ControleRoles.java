@@ -8,11 +8,7 @@ import org.apache.cxf.service.model.BindingOperationInfo;
 import org.springframework.security.core.context.SecurityContextHolder;
 import tn.enicarthage.health.security.Appelant;
 
-/**
- * Intercepteur CXF. Toutes les opérations SOAP partagent la même adresse HTTP : le rôle ne
- * peut être contrôlé qu'après la lecture du message, qui donne le nom de l'opération. Un
- * refus est renvoyé sous forme de SOAP Fault.
- */
+
 public class ControleRoles extends AbstractPhaseInterceptor<SoapMessage> {
 
     public ControleRoles() {

@@ -7,14 +7,12 @@ import java.util.function.Supplier;
 import org.springframework.http.MediaType;
 import org.springframework.web.client.RestClient;
 
-/** Connexion d'un microservice à auth-service avec son compte de rôle SERVICE. */
 public class ConnexionService implements Supplier<JetonService.Jeton> {
     private final RestClient http;
     private final String identifiant;
     private final String motDePasse;
     private final Clock horloge;
 
-    /** @param http client dont l'adresse de base est celle d'auth-service */
     public ConnexionService(RestClient http, String identifiant, String motDePasse, Clock horloge) {
         this.http = http;
         this.identifiant = identifiant;
@@ -38,7 +36,6 @@ public class ConnexionService implements Supplier<JetonService.Jeton> {
                 horloge.instant().plusSeconds(reponse.expireDans()));
     }
 
-    /** Seuls ces deux champs sont utiles ; les autres sont ignorés. */
     @JsonIgnoreProperties(ignoreUnknown = true)
     record Reponse(String jeton, long expireDans) { }
 }

@@ -38,10 +38,7 @@ public class RendezVousService {
                 .orElseThrow(() -> new RessourceIntrouvableException("Rendez-vous inconnu : " + id));
     }
 
-    /**
-     * Réservation. Avec un identifiant d'alerte (urgence), le créneau est facultatif :
-     * le premier créneau libre est choisi, et rejouer la demande ne crée pas de doublon.
-     */
+
     @Transactional
     public Resultat<RendezVous> reserver(String patientId, Long creneauId, String motif, String alerteId) {
         if (alerteId != null) {

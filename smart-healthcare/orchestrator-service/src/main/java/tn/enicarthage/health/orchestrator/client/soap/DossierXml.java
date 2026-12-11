@@ -7,7 +7,6 @@ import jakarta.xml.bind.annotation.XmlType;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Type XML dossierPatient du WSDL. Tous les éléments sont déclarés, même non utilisés. */
 @XmlAccessorType(XmlAccessType.FIELD)
 @XmlType(name = "dossierPatient", propOrder = {"patientId", "nom", "prenom", "dateNaissance",
         "matriculeCnam", "codeVignette", "groupeSanguin", "allergies", "antecedents"})

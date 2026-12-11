@@ -36,7 +36,6 @@ import tn.enicarthage.health.telemetry.AlertesResponse;
 import tn.enicarthage.health.telemetry.PatientRequest;
 import tn.enicarthage.health.telemetry.TelemetrieServiceGrpc;
 
-/** Le client gRPC face à un faux serveur de télémétrie : de vrais appels, sans Spring. */
 class TelemetrieGrpcClientTest {
     private static final Duration DELAI = Duration.ofSeconds(5);
 

@@ -1,10 +1,4 @@
 import { ApiError, appeler } from "./http";
-
-/**
- * Une requête GraphQL (POST /graphql). Les erreurs partielles (un service arrêté, un champ
- * refusé au rôle) n'empêchent pas d'afficher le reste : elles sont renvoyées à part.
- * @returns {Promise<{data: object, erreurs: string[]}>}
- */
 export async function executer(jeton, query, variables = {}) {
   const corps = await appeler("/graphql", { jeton, methode: "POST", corps: { query, variables } });
   const erreurs = (corps.errors || []).map((e) => e.message);
@@ -14,10 +8,6 @@ export async function executer(jeton, query, variables = {}) {
 
 const CONSTANTE = "frequenceCardiaque spo2 frequenceRespiratoire chute horodatage";
 
-/**
- * Fiche d'un patient en une seule requête. Chaque rôle ne demande que les champs qu'il a le
- * droit de lire (conception, section 10) : un champ refusé annulerait toute la fiche.
- */
 export function requeteFiche(role) {
   const commun = `
     id serviceHospitalier pathologie niveauRisque nom prenom

@@ -8,7 +8,6 @@ import tn.enicarthage.health.dashboard.domain.Acte;
 import tn.enicarthage.health.dashboard.domain.DossierPatient;
 import tn.enicarthage.health.dashboard.domain.RequeteInvalideException;
 
-/** Appelle le service SOAP à travers son port et traduit les SOAP Fault. */
 public class DossierSoapClient implements DossierClient {
     private final DossierPortType port;
     private final Runnable apresEchec;
@@ -17,7 +16,6 @@ public class DossierSoapClient implements DossierClient {
         this(port, () -> { });
     }
 
-    /** @param apresEchec exécuté après un échec technique (par exemple renouveler le jeton) */
     public DossierSoapClient(DossierPortType port, Runnable apresEchec) {
         this.port = port;
         this.apresEchec = apresEchec;
@@ -34,7 +32,6 @@ public class DossierSoapClient implements DossierClient {
         } catch (RequeteInvalideFault e) {
             throw new RequeteInvalideException(e.getMessage());
         } catch (RuntimeException e) {
-            // Connexion refusée, délai dépassé ou Fault non prévue
             throw indisponible(e);
         }
     }

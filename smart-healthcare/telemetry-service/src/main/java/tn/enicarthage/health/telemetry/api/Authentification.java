@@ -18,10 +18,6 @@ import java.util.Set;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
-/**
- * Contrôle les métadonnées de chaque appel. Le même port sert deux publics :
- * les capteurs (clé propre à l'appareil) et les services internes (clé de service).
- */
 @Component
 public class Authentification implements ServerInterceptor {
     public static final Metadata.Key<String> CLE_CAPTEUR =
@@ -29,7 +25,6 @@ public class Authentification implements ServerInterceptor {
     public static final Metadata.Key<String> CLE_SERVICE =
             Metadata.Key.of("x-cle-service", Metadata.ASCII_STRING_MARSHALLER);
 
-    /** Capteur authentifié, disponible pendant l'appel. */
     static final Context.Key<Capteur> CAPTEUR = Context.key("capteur");
 
     private static final Set<String> APPELS_DES_CAPTEURS = Set.of(

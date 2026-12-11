@@ -29,7 +29,6 @@ export function Information({ message }) {
   );
 }
 
-/** Erreurs partielles GraphQL : le reste de la page reste utilisable */
 export function Avertissement({ erreurs }) {
   if (!erreurs || erreurs.length === 0) return null;
   return (
@@ -47,6 +46,5 @@ export function Badge({ valeur }) {
 export const dateHeure = (iso) =>
   iso ? new Date(iso).toLocaleString("fr-FR", { dateStyle: "short", timeStyle: "short" }) : "—";
 
-// LocalDateTime du portail (sans fuseau) : affichée telle quelle, sans conversion
 export const dateHeureLocale = (iso) =>
   iso ? new Date(iso).toLocaleString("fr-FR", { dateStyle: "full", timeStyle: "short" }) : "—";

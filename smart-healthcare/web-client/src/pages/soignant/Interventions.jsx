@@ -9,7 +9,6 @@ import { useChargement, useMessage } from "../../components/hooks";
 
 const STATUTS = ["", "OUVERTE", "INCOMPLETE", "CLOTUREE"];
 
-/** Fusionne une mise à jour reçue en direct : remplace la fiche connue ou l'ajoute en tête. */
 export function fusionner(liste, miseAJour, statutFiltre) {
   if (statutFiltre && miseAJour.statut !== statutFiltre) return liste.filter((i) => i.id !== miseAJour.id);
   const existe = liste.some((i) => i.id === miseAJour.id);
@@ -32,7 +31,6 @@ export default function Interventions() {
     return resultat;
   }, [jeton, statut]);
 
-  // Les fiches se mettent à jour sans recharger la page (souscription GraphQL)
   useEffect(
     () =>
       abonner(jeton, INTERVENTION_ABONNEMENT, {}, {

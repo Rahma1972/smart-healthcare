@@ -4,10 +4,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Set;
 
-/**
- * Réglages lus sur la ligne de commande (--nom=valeur), puis dans les variables
- * d'environnement (SIM_NOM), puis dans les valeurs par défaut.
- */
+
 final class Options {
     private final Map<String, String> arguments = new HashMap<>();
 

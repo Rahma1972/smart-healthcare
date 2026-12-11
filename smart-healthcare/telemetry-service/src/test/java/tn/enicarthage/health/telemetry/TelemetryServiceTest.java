@@ -28,7 +28,6 @@ import tn.enicarthage.health.telemetry.repository.AlerteRepository;
 import tn.enicarthage.health.telemetry.repository.MesureRepository;
 import tn.enicarthage.health.telemetry.service.SurveillanceService;
 
-/** Tests d'intégration : de vrais appels gRPC sur un serveur démarré sur un port libre. */
 @SpringBootTest(properties = {
         "spring.datasource.url=jdbc:h2:mem:test;DB_CLOSE_DELAY=-1",
         "telemetrie.grpc.port=0"})
@@ -44,7 +43,6 @@ class TelemetryServiceTest {
     private AlerteRepository alertes;
 
     private ManagedChannel canal;
-    /** Donne à chaque mesure un horodatage différent. */
     private final AtomicInteger rang = new AtomicInteger();
     private final Instant depart = Instant.now().truncatedTo(ChronoUnit.MILLIS);
 
@@ -63,7 +61,6 @@ class TelemetryServiceTest {
                 && surveillance.nombreAbonnesMesures() == 0);
     }
 
-    // ---------------------------------------------------------------- Flux bidirectionnel
 
     @Test
     void uneMesureNormaleEstAccuseeSansAlerte() throws Exception {
@@ -102,7 +99,6 @@ class TelemetryServiceTest {
         String moderee = envoyerEnDirect(1, mesure(1, 120, 98, 15)).getAlerteId();
         String critique = envoyerEnDirect(1, mesure(1, 150, 98, 15)).getAlerteId();
         assertThat(critique).isNotEqualTo(moderee);
-        // Une amélioration immédiate reste rattachée à l'alerte critique
         assertThat(envoyerEnDirect(1, mesure(1, 120, 98, 15)).getAlerteId()).isEqualTo(critique);
         assertThat(alertes.count()).isEqualTo(2);
     }
@@ -112,7 +108,6 @@ class TelemetryServiceTest {
         String cardiaque = envoyerEnDirect(1, mesure(1, 150, 98, 15)).getAlerteId();
         Constante chute = mesure(1, 80, 98, 15).toBuilder().setChute(true).build();
         assertThat(envoyerEnDirect(1, chute).getAlerteId()).isNotEqualTo(cardiaque);
-        // L'anomalie cardiaque reste rattachée à sa propre alerte
         assertThat(envoyerEnDirect(1, mesure(1, 155, 98, 15)).getAlerteId()).isEqualTo(cardiaque);
         assertThat(alertes.count()).isEqualTo(2);
     }
@@ -120,7 +115,6 @@ class TelemetryServiceTest {
     @Test
     void apresLeDelaiDeSilenceUnNouvelEpisodeEstSignale() throws Exception {
         String premiere = envoyerEnDirect(1, mesure(1, 150, 98, 15)).getAlerteId();
-        // Simule deux minutes sans anomalie
         var alerte = alertes.findById(premiere).orElseThrow();
         alerte.signalerAnomalie(Instant.now().minus(2, ChronoUnit.MINUTES));
         alertes.save(alerte);
@@ -129,13 +123,11 @@ class TelemetryServiceTest {
         assertThat(alertes.count()).isEqualTo(2);
     }
 
-    // ---------------------------------------------------------------- Abonnement et acquittement
 
     @Test
     void lesAlertesNonAcquitteesSontRejouees() throws Exception {
         String id = envoyerEnDirect(1, mesure(1, 150, 98, 15)).getAlerteId();
 
-        // Abonnement après coup : l'alerte est rejouée
         Alerte rejouee = abonner(true).recus.poll(2, TimeUnit.SECONDS);
         assertThat(rejouee).isNotNull();
         assertThat(rejouee.getAlerteId()).isEqualTo(id);
@@ -154,7 +146,6 @@ class TelemetryServiceTest {
                 .isEqualTo(Status.Code.NOT_FOUND);
     }
 
-    // ---------------------------------------------------------------- Flux client
 
     @Test
     void laSynchronisationIgnoreLesDoublonsEtNAlertePasSurLePasse() throws Exception {
@@ -171,13 +162,9 @@ class TelemetryServiceTest {
         }
         assertThat(mesures.count()).isEqualTo(3);
         assertThat(alertes.count()).isZero();
-
-        // Une anomalie récente, elle, déclenche une alerte
         synchroniser(1, mesure(1, 150, 98, 15));
         assertThat(alertes.count()).isEqualTo(1);
     }
-
-    // ---------------------------------------------------------------- Consultation
 
     @Test
     void lesDernieresConstantesGardentLesValeursAbsentes() throws Exception {
@@ -223,21 +210,17 @@ class TelemetryServiceTest {
         assertThat(recepteur.recus.poll(300, TimeUnit.MILLISECONDS)).isNull();
     }
 
-    // ---------------------------------------------------------------- Refus
 
     @Test
     void lesAppelsSansLaBonneCleSontRefuses() throws Exception {
-        // Aucune clé
         Recepteur<Accuse> sansCle = new Recepteur<>();
         TelemetrieServiceGrpc.newStub(canal).envoyerConstantes(sansCle);
         assertThat(sansCle.codeDeFin()).isEqualTo(Status.Code.UNAUTHENTICATED);
 
-        // La clé du capteur 1 ne permet pas d'écrire pour le patient 2
         Recepteur<Accuse> usurpation = new Recepteur<>();
         capteur(1).envoyerConstantes(usurpation).onNext(mesure(2, 75, 98, 15));
         assertThat(usurpation.codeDeFin()).isEqualTo(Status.Code.PERMISSION_DENIED);
 
-        // Un capteur ne peut pas lire les alertes
         assertThat(code(() -> TelemetrieServiceGrpc.newBlockingStub(canal)
                 .withInterceptors(cle("x-cle-capteur", "demo-cle-capteur-0001"))
                 .alertesRecentes(AlertesRequest.getDefaultInstance())))
@@ -252,8 +235,6 @@ class TelemetryServiceTest {
         assertThat(recepteur.codeDeFin()).isEqualTo(Status.Code.INVALID_ARGUMENT);
         assertThat(mesures.count()).isZero();
     }
-
-    // ---------------------------------------------------------------- Outils
 
     private static io.grpc.ClientInterceptor cle(String nom, String valeur) {
         Metadata entetes = new Metadata();
@@ -341,7 +322,6 @@ class TelemetryServiceTest {
         }
     }
 
-    /** Collecte les messages d'un flux et son code de fin. */
     private static final class Recepteur<T> implements StreamObserver<T> {
         final BlockingQueue<T> recus = new LinkedBlockingQueue<>();
         private final CompletableFuture<Status.Code> fin = new CompletableFuture<>();

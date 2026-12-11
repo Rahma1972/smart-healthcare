@@ -3,7 +3,6 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { json, ouvrir, simulerServeur } from "./aide";
 
-// Aucun vrai WebSocket dans les tests : les abonnements sont simulés
 const abonner = vi.fn(() => () => {});
 vi.mock("../api/abonnements", () => ({
   abonner: (...args) => abonner(...args),

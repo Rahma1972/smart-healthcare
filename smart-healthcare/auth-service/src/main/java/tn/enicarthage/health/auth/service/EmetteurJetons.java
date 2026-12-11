@@ -13,7 +13,6 @@ import org.springframework.stereotype.Component;
 import tn.enicarthage.health.auth.domain.Utilisateur;
 import tn.enicarthage.health.security.Revendications;
 
-/** Jeton signé en RS256 : utilisateur, rôle, identifiant patient et expiration. */
 @Component
 public class EmetteurJetons {
     private final JwtEncoder signataire;

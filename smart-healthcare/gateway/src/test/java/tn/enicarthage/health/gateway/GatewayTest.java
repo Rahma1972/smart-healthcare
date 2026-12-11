@@ -26,11 +26,7 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.reactive.server.WebTestClient;
 import reactor.core.publisher.Mono;
 
-/**
- * Routage et premier contrôle de sécurité. Un petit serveur HTTP remplace tous les services
- * et note ce qu'il reçoit. Les demandes passent par le réseau jusqu'à la Gateway démarrée :
- * le routage et le contrôle CORS ont besoin de l'adresse et de l'en-tête Host réels.
- */
+
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 class GatewayTest {
 
@@ -62,7 +58,6 @@ class GatewayTest {
     @BeforeEach
     void preparer() {
         client = WebTestClient.bindToServer().baseUrl("http://localhost:" + port)
-                // Le premier appel peut être lent sur certains postes
                 .responseTimeout(Duration.ofSeconds(30)).build();
         RECUES.clear();
         when(decodeur.decode(anyString())).thenReturn(Mono.error(new BadJwtException("refusé")));

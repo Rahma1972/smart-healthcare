@@ -1,6 +1,5 @@
 package tn.enicarthage.health.portal.api.dto;
 
-/** URI des ressources (règle RESTful n° 1). Relatives pour rester valables derrière la Gateway. */
 public final class Uris {
     public static final String BASE = "/api/portal";
     public static final String MEDECINS = BASE + "/medecins";

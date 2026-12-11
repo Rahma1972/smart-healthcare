@@ -12,7 +12,6 @@ import java.io.Reader;
 import java.nio.charset.StandardCharsets;
 import org.junit.jupiter.api.Test;
 
-/** Les documents envoyés par l'orchestrateur respectent le contrat du tableau de bord. */
 class DocumentsGraphQlTest {
 
     @Test

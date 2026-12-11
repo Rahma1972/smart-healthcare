@@ -8,7 +8,6 @@ import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.oauth2.jwt.Jwt;
 
-/** Le convertisseur de jeton et la règle « un patient ne voit que ses données ». */
 class AppelantTest {
 
     @Test

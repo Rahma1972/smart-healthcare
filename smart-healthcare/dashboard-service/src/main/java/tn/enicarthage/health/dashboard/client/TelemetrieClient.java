@@ -5,7 +5,6 @@ import java.util.Optional;
 import tn.enicarthage.health.dashboard.domain.Alerte;
 import tn.enicarthage.health.dashboard.domain.Constante;
 
-/** Lecture de la télémétrie (gRPC) : dernières valeurs et flux temps réel. */
 public interface TelemetrieClient {
     Optional<Constante> dernieresConstantes(String patientId);
 

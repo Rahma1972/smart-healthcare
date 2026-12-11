@@ -6,10 +6,7 @@ import org.apache.cxf.jaxws.JaxWsProxyFactoryBean;
 import org.apache.cxf.transport.http.HTTPConduit;
 import org.apache.cxf.transports.http.configuration.HTTPClientPolicy;
 
-/**
- * Crée le port (proxy) du service. Le WSDL n'est pas téléchargé au démarrage : le tableau de
- * bord démarre même si dossier-service est arrêté.
- */
+
 public final class PortDossier {
 
     private PortDossier() { }

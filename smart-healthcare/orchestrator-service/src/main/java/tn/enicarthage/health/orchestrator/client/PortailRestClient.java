@@ -8,9 +8,7 @@ import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
 
-/** Client REST du portail : POST d'une représentation JSON ; 201 ou 200 sont des succès. */
 public class PortailRestClient implements PortailClient {
-    /** Longueur maximale du motif acceptée par le portail. */
     private static final int LONGUEUR_MOTIF = 200;
 
     private final RestClient http;
@@ -21,14 +19,12 @@ public class PortailRestClient implements PortailClient {
 
     @Override
     public String demanderAmbulance(String patientId, String alerteId, String motif) {
-        // Sans adresse, le portail utilise celle du profil du patient
         return creer("/api/portal/ambulances",
                 new Demande(patientId, alerteId, limiter(motif)));
     }
 
     @Override
     public String reserverUrgence(String patientId, String alerteId, String motif) {
-        // Sans creneauId, le portail choisit le premier créneau libre
         return creer("/api/portal/rendez-vous",
                 new Demande(patientId, alerteId, limiter(motif)));
     }
@@ -50,7 +46,6 @@ public class PortailRestClient implements PortailClient {
                 throw new RefusDefinitifException(
                         "Demande refusée par le portail : " + e.getResponseBodyAsString(), e);
             }
-            // 409 (aucun créneau libre, modification simultanée) peut réussir plus tard
             throw new ServiceIndisponibleException("portail", "réponse " + code, e);
         } catch (RestClientException e) {
             throw new ServiceIndisponibleException("portail", e.getMessage(), e);

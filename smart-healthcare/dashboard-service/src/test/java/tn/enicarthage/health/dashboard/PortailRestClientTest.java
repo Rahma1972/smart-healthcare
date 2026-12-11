@@ -16,7 +16,6 @@ import org.springframework.web.client.RestClient;
 import tn.enicarthage.health.dashboard.client.PortailRestClient;
 import tn.enicarthage.health.dashboard.client.ServiceIndisponibleException;
 
-/** Le client REST face à des réponses simulées du portail. */
 class PortailRestClientTest {
     private static final String PATIENT = "http://portail/api/portal/patients/PAT-0001";
 

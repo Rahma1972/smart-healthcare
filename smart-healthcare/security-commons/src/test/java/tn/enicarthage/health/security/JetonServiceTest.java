@@ -10,7 +10,6 @@ import java.time.ZoneId;
 import java.time.ZoneOffset;
 import org.junit.jupiter.api.Test;
 
-/** Cycle de vie du jeton de service, avec une horloge et un auth-service simulés. */
 class JetonServiceTest {
 
     private final Horloge horloge = new Horloge();
@@ -76,12 +75,10 @@ class JetonServiceTest {
         authEnPanne = true;
         assertThat(jetons.valeur()).isEqualTo("J1");
 
-        // La demande de renouvellement reste en attente jusqu'au retour d'auth-service
         authEnPanne = false;
         assertThat(jetons.valeur()).isEqualTo("J2");
     }
 
-    /** Horloge avancée à la main. */
     private static final class Horloge extends Clock {
         private Instant maintenant = Instant.parse("2026-11-30T10:00:00Z");
 

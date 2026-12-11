@@ -15,7 +15,6 @@ import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 @Configuration
 public class WebConfig implements WebMvcConfigurer {
 
-    /** Sans préférence exprimée dans l'en-tête Accept, la réponse est en JSON. */
     @Override
     public void configureContentNegotiation(ContentNegotiationConfigurer configurer) {
         configurer.defaultContentType(MediaType.APPLICATION_JSON);
@@ -28,7 +27,6 @@ public class WebConfig implements WebMvcConfigurer {
 
     @Bean
     OpenAPI documentation() {
-        // Chapitre 2 : le contrat précise aussi les mécanismes de sécurité
         return new OpenAPI()
                 .info(new Info()
                         .title("Portail patient et rendez-vous")

@@ -19,7 +19,6 @@ import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
-/** Données entièrement fictives. Des créneaux sont recréés quand il n'en reste plus à venir. */
 @Configuration
 public class DonneesDemo {
 
@@ -54,7 +53,6 @@ public class DonneesDemo {
             LocalDateTime maintenant = LocalDateTime.now(horloge);
             if (creneaux.findByDisponibleTrueAndDebutBetweenOrderByDebut(
                     maintenant, maintenant.plusYears(1)).isEmpty()) {
-                // Un créneau déjà présent (même réservé) n'est pas recréé
                 creneaux.saveAll(creneauxDemo(medecins.findAll(), maintenant).stream()
                         .filter(c -> creneaux.findByMedecin_IdAndDebutBetween(
                                 c.getMedecin().getId(), c.getDebut(), c.getDebut()).isEmpty())
@@ -63,7 +61,6 @@ public class DonneesDemo {
         };
     }
 
-    /** Deux créneaux proches pour les urgences, puis quatre par jour pendant sept jours. */
     private static List<Creneau> creneauxDemo(List<Medecin> medecins, LocalDateTime maintenant) {
         List<Creneau> liste = new ArrayList<>();
         LocalDateTime prochaineHeure = maintenant.truncatedTo(ChronoUnit.HOURS).plusHours(1);

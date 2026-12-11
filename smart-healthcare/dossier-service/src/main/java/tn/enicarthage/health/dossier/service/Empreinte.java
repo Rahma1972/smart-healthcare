@@ -5,7 +5,6 @@ import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.HexFormat;
 
-/** Condensat SHA-256 : SIMULE la certification, ce n'est pas une signature électronique. */
 public final class Empreinte {
     private Empreinte() { }
 

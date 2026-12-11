@@ -14,7 +14,6 @@ import java.util.stream.Collectors;
 
 @Entity
 public class Alerte {
-    /** UUID de 36 caractères : compatible avec la limite de 64 du service REST. */
     @Id
     private String id;
 
@@ -25,20 +24,17 @@ public class Alerte {
     @Column(nullable = false)
     private Gravite gravite;
 
-    /** Natures des anomalies couvertes, séparées par des virgules. */
     @Column(nullable = false)
     private String types;
 
     @Column(length = 500)
     private String motif;
 
-    /** Mesure qui a déclenché l'alerte. */
     @ManyToOne(optional = false)
     private Mesure mesure;
 
     private Instant creeeLe;
 
-    /** Dernière fois qu'une anomalie de cette gravité a été reçue. */
     private Instant derniereAnomalie;
 
     private boolean acquittee;
@@ -60,7 +56,6 @@ public class Alerte {
 
     public void signalerAnomalie(Instant instant) { this.derniereAnomalie = instant; }
 
-    /** Vrai si cette alerte signale déjà toutes ces natures d'anomalie. */
     public boolean couvre(Set<TypeAnomalie> autres) {
         return Arrays.asList(types.split(",")).containsAll(autres.stream().map(Enum::name).toList());
     }

@@ -17,7 +17,6 @@ import org.w3c.dom.Document;
 import org.w3c.dom.Element;
 import org.xml.sax.SAXException;
 
-/** Construit la feuille de soins en XML et la valide avec le XSD du module contracts. */
 public final class FeuilleXml {
     public static final String NS = "http://healthcare.enicarthage.tn/feuille/v1";
     private static final String XSD = "/xsd/feuille-de-soins.xsd";
@@ -70,7 +69,6 @@ public final class FeuilleXml {
         }
     }
 
-    /** Lève une exception si le document ne respecte pas le schéma. */
     public static void valider(String xml) {
         try (InputStream xsd = FeuilleXml.class.getResourceAsStream(XSD)) {
             if (xsd == null) {

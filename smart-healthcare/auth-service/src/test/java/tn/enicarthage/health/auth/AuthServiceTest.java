@@ -18,7 +18,6 @@ import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
 import org.springframework.test.web.servlet.MockMvc;
 
-/** Connexion, contenu du jeton et vérification de sa signature avec la clé publiée. */
 @SpringBootTest(properties = "spring.datasource.url=jdbc:h2:mem:auth;DB_CLOSE_DELAY=-1")
 @AutoConfigureMockMvc
 class AuthServiceTest {
@@ -94,7 +93,6 @@ class AuthServiceTest {
                 .andReturn().getResponse();
     }
 
-    /** Vérifie la signature comme le font les autres services, avec la seule clé publique. */
     private Jwt verifier(String jeton) throws Exception {
         String cles = mvc.perform(get("/api/auth/jwks")).andReturn().getResponse()
                 .getContentAsString();

@@ -5,7 +5,6 @@ import jakarta.xml.bind.annotation.XmlAccessorType;
 import jakarta.xml.bind.annotation.XmlType;
 import java.math.BigDecimal;
 
-/** Type XML acteCertifie du WSDL. */
 @XmlAccessorType(XmlAccessType.FIELD)
 @XmlType(name = "acteCertifie", propOrder = {"numeroFeuille", "dateSoin", "code", "libelle",
         "lettreCle", "coefficient", "montant", "empreinte"})

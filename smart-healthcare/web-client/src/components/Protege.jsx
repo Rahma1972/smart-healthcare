@@ -1,8 +1,6 @@
 import { matchPath, Navigate, Outlet, useLocation } from "react-router-dom";
 import { useAuth } from "../auth/AuthContext";
 import { ECRANS, accueil } from "../auth/roles";
-
-/** Route réservée aux utilisateurs connectés ; le rôle est contrôlé d'après la table des écrans. */
 export default function Protege() {
   const { session } = useAuth();
   const lieu = useLocation();

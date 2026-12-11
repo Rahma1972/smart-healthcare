@@ -18,7 +18,6 @@ import tn.enicarthage.health.orchestrator.domain.TypeIntervention;
 import tn.enicarthage.health.orchestrator.service.PolitiqueReprise;
 import tn.enicarthage.health.orchestrator.service.ProcessusPriseEnCharge;
 
-/** Les règles du processus et les réactions aux pannes, sans Spring ni réseau. */
 class ProcessusPriseEnChargeTest {
     private static final String PATIENT = "PAT-0001";
     private static final Duration SECONDE = Duration.ofSeconds(1);
@@ -106,7 +105,6 @@ class ProcessusPriseEnChargeTest {
         assertThat(incomplete.referenceExterne()).isNull();
         assertThat(telemetrie.acquittements).isEmpty();
 
-        // La panne dure : la fiche n'est pas republiée à chaque tentative
         attendreEtExecuter("A1", REPRISE);
         assertThat(tableau.ecritures).isEqualTo(1);
 
@@ -206,7 +204,6 @@ class ProcessusPriseEnChargeTest {
         tableau.arrete = true;
         traiter("A1", Gravite.MODEREE);
         tableau.arrete = false;
-        // L'alerte critique est publiée avant la nouvelle tentative de la modérée
         traiter("A2", Gravite.CRITIQUE);
 
         attendreEtExecuter("A1", SECONDE);
@@ -237,7 +234,6 @@ class ProcessusPriseEnChargeTest {
             attendreEtExecuter("A1", Duration.ofSeconds(secondes));
         }
 
-        // L'alerte modérée qui suit demande elle aussi une ambulance, toujours en vain
         traiter("A2", Gravite.MODEREE);
         assertThat(tableau.unique(PATIENT).gravite()).isEqualTo(Gravite.CRITIQUE);
 

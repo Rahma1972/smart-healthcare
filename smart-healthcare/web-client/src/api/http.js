@@ -1,6 +1,5 @@
 import { API_URL } from "../config";
 
-/** Erreur renvoyée par un service : le message vient du champ « detail » (problem details). */
 export class ApiError extends Error {
   constructor(status, message) {
     super(message);
@@ -9,7 +8,6 @@ export class ApiError extends Error {
   }
 }
 
-// La session expirée ou refusée par la Gateway ramène à la connexion
 let surNonAuthentifie = () => {};
 export function definirSurNonAuthentifie(rappel) {
   surNonAuthentifie = rappel;
@@ -29,15 +27,10 @@ async function messageDepuis(reponse) {
     const corps = await reponse.json();
     if (corps && (corps.detail || corps.message)) return corps.detail || corps.message;
   } catch {
-    // corps vide ou autre format : message par défaut
   }
   return MESSAGES[reponse.status] || `Erreur ${reponse.status}`;
 }
 
-/**
- * Appel d'une adresse de la Gateway avec le jeton. Les réponses vides (204) donnent null.
- * @param {string} chemin commence par « / »
- */
 export async function appeler(chemin, { jeton, methode = "GET", corps, entetes = {}, texte = false } = {}) {
   const options = { method: methode, headers: { Accept: "application/json", ...entetes } };
   if (jeton) options.headers.Authorization = `Bearer ${jeton}`;
@@ -61,10 +54,6 @@ export async function appeler(chemin, { jeton, methode = "GET", corps, entetes =
   return texte ? reponse.text() : reponse.json();
 }
 
-/**
- * Appel SOAP (XML) par la Gateway. Un SOAP Fault est transformé en erreur lisible :
- * le texte vient de l'élément « faultstring ».
- */
 export async function appelerXml(chemin, { jeton, corps }) {
   let reponse;
   try {

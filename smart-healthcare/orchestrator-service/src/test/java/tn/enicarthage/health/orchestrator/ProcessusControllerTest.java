@@ -21,7 +21,6 @@ import tn.enicarthage.health.orchestrator.domain.Gravite;
 import tn.enicarthage.health.orchestrator.domain.InstanceProcessus;
 import tn.enicarthage.health.orchestrator.repository.InstanceRepository;
 
-/** Consultation des processus : contenu et rôles. */
 @SpringBootTest(properties = {
         "spring.datasource.url=jdbc:h2:mem:consultation;DB_CLOSE_DELAY=-1",
         "services.dossier.url=http://localhost:1/ws/dossier",
@@ -69,7 +68,6 @@ class ProcessusControllerTest {
         for (String autre : new String[] {"PATIENT", "INFIRMIER", "SERVICE"}) {
             assertThat(lire(URI, role(autre)).getStatus()).isEqualTo(403);
         }
-        // Aucune écriture n'est possible
         assertThat(mvc.perform(post(URI).with(role("ADMINISTRATEUR"))).andReturn()
                 .getResponse().getStatus()).isEqualTo(403);
     }

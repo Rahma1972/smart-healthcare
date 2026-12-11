@@ -14,7 +14,6 @@ public class ComparaisonDto {
     private BigDecimal montant;
     private OptionGarantieDto optionA;
     private OptionGarantieDto optionB;
-    /** Part CNAM de l'option A moins celle de l'option B. */
     private BigDecimal ecartPartCnam;
 
     public static ComparaisonDto de(Comparaison c) {

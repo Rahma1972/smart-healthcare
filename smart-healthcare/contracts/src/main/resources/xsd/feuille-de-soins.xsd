@@ -4,7 +4,6 @@
            targetNamespace="http://healthcare.enicarthage.tn/feuille/v1"
            elementFormDefault="qualified">
 
-  <!-- Types simples obtenus par restriction (facettes) -->
   <xs:simpleType name="numeroType">
     <xs:restriction base="xs:string"><xs:pattern value="FS-[0-9]{4}-[0-9]{6}"/></xs:restriction>
   </xs:simpleType>
@@ -57,13 +56,11 @@
     </xs:restriction>
   </xs:simpleType>
 
-  <!-- Types complexes -->
   <xs:complexType name="acteType">
     <xs:sequence>
       <xs:element name="code" type="xs:string"/>
       <xs:element name="lettreCle" type="fs:lettreCleType"/>
       <xs:element name="coefficient" type="fs:coefficientType"/>
-      <!-- Absent quand aucun droit n'est ouvert -->
       <xs:element name="tauxRemboursement" type="fs:tauxType" minOccurs="0"/>
       <xs:element name="montant" type="fs:montantType"/>
       <xs:element name="partCnam" type="fs:montantType"/>

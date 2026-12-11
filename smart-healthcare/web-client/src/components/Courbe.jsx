@@ -1,4 +1,3 @@
-/** Courbe simple (SVG) d'une série de valeurs, la plus récente à droite. */
 export default function Courbe({ valeurs, libelle, unite }) {
   const utiles = valeurs.filter((v) => typeof v === "number");
   if (utiles.length < 2) return <p className="aide">{libelle} : en attente de mesures…</p>;

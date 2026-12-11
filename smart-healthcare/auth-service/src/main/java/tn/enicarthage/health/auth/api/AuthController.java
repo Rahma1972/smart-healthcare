@@ -30,7 +30,6 @@ public class AuthController {
     public AuthController(ConnexionUtilisateur connexion, EmetteurJetons emetteur, RSAKey cle) {
         this.connexion = connexion;
         this.emetteur = emetteur;
-        // toPublicJWKSet retire la partie privée de la clé
         this.clesPubliques = new JWKSet(cle).toPublicJWKSet().toJSONObject();
     }
 

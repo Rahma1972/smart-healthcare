@@ -34,7 +34,6 @@ import tn.enicarthage.health.telemetry.AcquittementResponse;
 import tn.enicarthage.health.telemetry.Alerte;
 import tn.enicarthage.health.telemetry.TelemetrieServiceGrpc;
 
-/** Le client gRPC face à un faux serveur de télémétrie : de vrais appels, sans Spring. */
 class TelemetrieGrpcClientTest {
     private final BlockingQueue<String> cles = new LinkedBlockingQueue<>();
     private final BlockingQueue<AbonnementRequest> demandes = new LinkedBlockingQueue<>();
@@ -77,7 +76,6 @@ class TelemetrieGrpcClientTest {
 
         assertThat(recues.poll(5, TimeUnit.SECONDS))
                 .isEqualTo(new AlerteRecue("A1", "PAT-0001", Gravite.MODEREE, "Tachycardie"));
-        // Gravité inconnue : traitée comme critique
         assertThat(recues.poll(5, TimeUnit.SECONDS).gravite()).isEqualTo(Gravite.CRITIQUE);
         AbonnementRequest demande = demandes.poll(5, TimeUnit.SECONDS);
         assertThat(demande.getRejouerNonAcquittees()).isTrue();

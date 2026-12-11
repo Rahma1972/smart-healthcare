@@ -15,10 +15,6 @@ import tn.enicarthage.health.orchestrator.client.TelemetrieClient;
 import tn.enicarthage.health.orchestrator.domain.AlerteRecue;
 import tn.enicarthage.health.orchestrator.domain.InstanceProcessus;
 
-/**
- * Activité de réception : maintient l'abonnement au flux d'alertes. Après une coupure, le
- * nouvel abonnement rejoue les alertes non acquittées : aucune n'est perdue.
- */
 @Component
 public class EcouteAlertes {
     private static final Logger journal = LoggerFactory.getLogger(EcouteAlertes.class);
@@ -60,7 +56,6 @@ public class EcouteAlertes {
             InstanceProcessus instance = processus.recevoir(alerte);
             moteur.soumettre(instance.getAlerteId(), instance.getPatientId());
         } catch (RuntimeException e) {
-            // Alerte non enregistrée : un nouvel abonnement la fera rejouer
             journal.error("[{}] Réception impossible", alerte.alerteId(), e);
             reconnecter("alerte à rejouer");
         }

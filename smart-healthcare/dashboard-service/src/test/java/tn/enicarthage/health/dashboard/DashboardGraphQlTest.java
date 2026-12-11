@@ -25,11 +25,9 @@ import tn.enicarthage.health.dashboard.domain.Gravite;
 import tn.enicarthage.health.dashboard.domain.Prescription;
 import tn.enicarthage.health.dashboard.repository.InterventionRepository;
 
-/** La couche GraphQL : schéma, resolvers et erreurs partielles. */
 @SpringBootTest(properties = {"spring.datasource.url=jdbc:h2:mem:graphql;DB_CLOSE_DELAY=-1",
         "dashboard.demo.interventions=false"})
 @AutoConfigureGraphQlTester
-// Les contrôles de rôle sont testés dans DashboardSecuriteTest
 @WithMockUser(roles = {"MEDECIN", "SERVICE"})
 class DashboardGraphQlTest {
 

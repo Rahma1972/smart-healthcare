@@ -10,7 +10,6 @@ import java.time.Clock;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 
-/** Traduction entre les messages Protobuf (le contrat) et les entités (la base). */
 final class Conversions {
     private Conversions() { }
 
@@ -18,7 +17,6 @@ final class Conversions {
         if (c.getCapteurId().isBlank() || c.getPatientId().isBlank()) {
             throw new MesureInvalideException("capteur_id et patient_id sont obligatoires");
         }
-        // Sans horodatage, l'heure de réception est utilisée
         Instant instant = c.hasHorodatage() ? versInstant(c.getHorodatage()) : horloge.instant();
         return new Mesure(c.getCapteurId(), c.getPatientId(),
                 c.hasFrequenceCardiaque() ? c.getFrequenceCardiaque() : null,
@@ -64,7 +62,6 @@ final class Conversions {
     }
 
     private static Instant versInstant(Timestamp t) {
-        // Bornes du type Timestamp : de l'an 1970 à l'an 9999, nanosecondes inférieures à 1 s
         if (t.getSeconds() <= 0 || t.getSeconds() > 253402300799L
                 || t.getNanos() < 0 || t.getNanos() > 999_999_999) {
             throw new MesureInvalideException("horodatage invalide");

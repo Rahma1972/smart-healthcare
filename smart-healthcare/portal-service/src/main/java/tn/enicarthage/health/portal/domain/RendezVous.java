@@ -23,7 +23,6 @@ public class RendezVous {
 
     private String motif;
 
-    /** Renseigné pour un rendez-vous d'urgence ; unique pour éviter les doublons. */
     @Column(unique = true)
     private String alerteId;
 

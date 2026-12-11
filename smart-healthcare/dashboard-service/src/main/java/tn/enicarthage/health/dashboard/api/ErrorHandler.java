@@ -12,10 +12,7 @@ import tn.enicarthage.health.dashboard.client.ServiceIndisponibleException;
 import tn.enicarthage.health.dashboard.domain.RequeteInvalideException;
 import tn.enicarthage.health.dashboard.service.IntrouvableException;
 
-/**
- * Erreurs des requêtes et mutations. Le champ en erreur vaut null, le reste de la réponse est
- * renvoyé normalement.
- */
+
 @ControllerAdvice
 public class ErrorHandler {
     private static final Logger journal = LoggerFactory.getLogger(ErrorHandler.class);

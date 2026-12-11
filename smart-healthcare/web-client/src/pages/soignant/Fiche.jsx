@@ -21,7 +21,6 @@ function Constante({ constante }) {
   );
 }
 
-/** Suivi en direct des constantes d'un patient (souscription GraphQL « constantes »). */
 function SuiviDirect({ jeton, patientId }) {
   const [actif, setActif] = useState(false);
   const [mesures, setMesures] = useState([]);

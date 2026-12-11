@@ -6,10 +6,7 @@ import tn.enicarthage.health.dashboard.domain.DossierPatient;
 import tn.enicarthage.health.dashboard.domain.NiveauRisque;
 import tn.enicarthage.health.dashboard.domain.SuiviClinique;
 
-/**
- * Un patient pendant une requête GraphQL (type Patient du schéma). Les données locales sont
- * immédiates ; celles des autres services ne sont lues que si la requête les demande.
- */
+
 public class FichePatient {
     private final SuiviClinique suivi;
     private final Memo<Optional<DossierPatient>> dossier;

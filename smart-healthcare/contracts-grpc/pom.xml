@@ -8,8 +8,7 @@
     <artifactId>smart-healthcare</artifactId>
     <version>1.0.0-SNAPSHOT</version>
   </parent>
-  <!-- Code Java généré depuis contracts/.../telemetrie.proto : messages et stubs.
-       Partagé par le serveur, le capteur simulé, puis l'orchestrateur et le tableau de bord. -->
+
   <artifactId>contracts-grpc</artifactId>
 
   <dependencies>
@@ -29,7 +28,7 @@
 
   <build>
     <plugins>
-      <!-- Plugin utilisé dans le chapitre 7 : il télécharge protoc et compile le .proto -->
+
       <plugin>
         <groupId>com.github.os72</groupId>
         <artifactId>protoc-jar-maven-plugin</artifactId>
@@ -42,7 +41,7 @@
             </goals>
             <configuration>
               <protocArtifact>com.google.protobuf:protoc:${protobuf.version}</protocArtifact>
-              <!-- Nécessaire pour google/protobuf/timestamp.proto -->
+
               <includeStdTypes>true</includeStdTypes>
               <inputDirectories>
                 <include>${project.basedir}/../contracts/src/main/resources/proto</include>

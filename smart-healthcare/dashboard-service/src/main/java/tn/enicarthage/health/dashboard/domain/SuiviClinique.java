@@ -6,7 +6,6 @@ import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
 import jakarta.persistence.Id;
 
-/** Donnée propre au tableau de bord : où et comment le patient est suivi. */
 @Entity
 public class SuiviClinique {
     @Id
@@ -28,7 +27,6 @@ public class SuiviClinique {
         this.niveauRisque = niveauRisque;
     }
 
-    /** Modèle de recherche : seuls les critères renseignés sont comparés. */
     public static SuiviClinique modele(FiltrePatient filtre) {
         return new SuiviClinique(null, renseigne(filtre.serviceHospitalier()),
                 renseigne(filtre.pathologie()), filtre.niveauRisque());

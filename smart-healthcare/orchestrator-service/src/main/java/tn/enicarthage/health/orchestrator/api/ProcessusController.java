@@ -12,10 +12,6 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import tn.enicarthage.health.orchestrator.repository.InstanceRepository;
 
-/**
- * Le processus est lui-même accessible comme un service (chapitre 2). Lecture seule : seules
- * les alertes de la télémétrie démarrent ou font avancer une instance.
- */
 @RestController
 @RequestMapping(value = "/api/orchestration/processus",
         produces = MediaType.APPLICATION_JSON_VALUE)

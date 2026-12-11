@@ -13,11 +13,7 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.security.oauth2.jwt.JwtEncoder;
 import org.springframework.security.oauth2.jwt.NimbusJwtEncoder;
 
-/**
- * Paire de clés RSA créée à chaque démarrage et gardée en mémoire : seul auth-service peut
- * signer, les autres services vérifient avec la clé publique. Conséquence : les jetons émis
- * avant un redémarrage ne sont plus acceptés, il faut se reconnecter.
- */
+
 @Configuration
 public class CleConfig {
 

@@ -12,7 +12,6 @@ import tn.enicarthage.health.dashboard.domain.Constante;
 import tn.enicarthage.health.dashboard.domain.Intervention;
 import tn.enicarthage.health.dashboard.service.InterventionService;
 
-/** Abonnements temps réel : le client web ne parle jamais gRPC. */
 @Controller
 public class SubscriptionController {
     private final TelemetrieClient telemetrie;
@@ -42,7 +41,6 @@ public class SubscriptionController {
         return flux(interventions.misesAJour());
     }
 
-    /** Chaque client abonné ouvre son flux, fermé quand il se désabonne. */
     private static <T> Flux<T> flux(Source<T> source) {
         return Flux.create(emetteur -> {
             Runnable desabonner = source.abonner(emetteur::next, emetteur::error,

@@ -11,7 +11,6 @@ import org.springframework.web.client.RestClientException;
 import tn.enicarthage.health.dashboard.domain.Coordonnees;
 import tn.enicarthage.health.dashboard.domain.Prescription;
 
-/** Client REST du portail : GET sur les ressources du patient, représentation JSON. */
 public class PortailRestClient implements PortailClient {
     private final RestClient http;
 
@@ -52,7 +51,6 @@ public class PortailRestClient implements PortailClient {
         }
     }
 
-    // Seuls les champs utiles sont lus ; les autres (liens...) sont ignorés
     @JsonIgnoreProperties(ignoreUnknown = true)
     record Profil(String telephone, String adresse, String ville, String contactUrgence) {
     }

@@ -9,7 +9,6 @@ import tn.enicarthage.health.dashboard.domain.FiltrePatient;
 import tn.enicarthage.health.dashboard.service.FichePatient;
 import tn.enicarthage.health.dashboard.service.PatientService;
 
-/** Requêtes de départ sur les patients. */
 @Controller
 public class PatientQueryController {
     private final PatientService patients;

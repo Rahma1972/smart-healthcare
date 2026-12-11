@@ -11,10 +11,7 @@ import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.util.matcher.RequestMatcher;
 import tn.enicarthage.health.security.Jetons;
 
-/**
- * Premier niveau : tout appel SOAP exige un jeton valable (sinon 401). Second niveau : le
- * rôle par opération, contrôlé par l'intercepteur CXF {@code ControleRoles}.
- */
+
 @Configuration
 @EnableWebSecurity
 public class SecuriteConfig {
@@ -22,7 +19,6 @@ public class SecuriteConfig {
     @Bean
     SecurityFilterChain securite(HttpSecurity http) throws Exception {
         return http
-                // Aucun cookie de session : la protection CSRF est sans objet
                 .csrf(AbstractHttpConfigurer::disable)
                 .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(a -> a
@@ -34,10 +30,7 @@ public class SecuriteConfig {
                 .build();
     }
 
-    /**
-     * Le WSDL et ses schémas sont publics. La règle est écrite en code : avec la servlet CXF
-     * à côté de celle de Spring MVC, un motif sous forme de texte serait ambigu.
-     */
+
     private static RequestMatcher lectureDuContrat() {
         return requete -> "GET".equals(requete.getMethod())
                 && requete.getRequestURI().startsWith("/ws/")

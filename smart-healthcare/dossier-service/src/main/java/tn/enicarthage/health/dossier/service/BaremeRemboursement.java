@@ -3,7 +3,6 @@ package tn.enicarthage.health.dossier.service;
 import tn.enicarthage.health.dossier.domain.CategorieActe;
 import tn.enicarthage.health.dossier.domain.PriseEnCharge;
 
-/** Barème de SIMULATION : les seuls taux possibles sont 80 % et 50 %. */
 public final class BaremeRemboursement {
     private BaremeRemboursement() { }
 

@@ -1,6 +1,5 @@
 package tn.enicarthage.health.dashboard.client;
 
-/** Un des services lus ne répond pas ; seuls les champs concernés restent vides. */
 public class ServiceIndisponibleException extends RuntimeException {
     private final String service;
 

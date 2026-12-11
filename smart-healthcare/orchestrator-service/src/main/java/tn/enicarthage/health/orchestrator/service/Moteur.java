@@ -17,11 +17,7 @@ import org.springframework.boot.context.event.ApplicationReadyEvent;
 import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Component;
 
-/**
- * Exécute les instances. Les alertes d'un même patient passent par la même file, donc l'une
- * après l'autre ; des patients différents avancent en parallèle. Une surveillance régulière
- * relance les instances en attente, y compris celles restées ouvertes avant un redémarrage.
- */
+
 @Component
 public class Moteur {
     private static final Logger journal = LoggerFactory.getLogger(Moteur.class);
@@ -49,7 +45,6 @@ public class Moteur {
                 TimeUnit.MILLISECONDS);
     }
 
-    /** Sans effet si l'instance attend déjà son tour. */
     public void soumettre(String alerteId, String patientId) {
         if (!enFile.add(alerteId)) {
             return;
@@ -58,7 +53,6 @@ public class Moteur {
             try {
                 processus.executer(alerteId);
             } catch (RuntimeException e) {
-                // Base inaccessible par exemple : la surveillance relancera l'instance
                 journal.error("[{}] Exécution interrompue", alerteId, e);
             } finally {
                 enFile.remove(alerteId);
@@ -70,7 +64,6 @@ public class Moteur {
         try {
             processus.aExecuter().forEach(i -> soumettre(i.getAlerteId(), i.getPatientId()));
         } catch (RuntimeException e) {
-            // Sans ce bloc, une exception arrêterait la surveillance
             journal.error("Lecture des instances impossible", e);
         }
     }

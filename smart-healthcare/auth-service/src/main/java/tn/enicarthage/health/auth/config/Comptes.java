@@ -9,10 +9,7 @@ import tn.enicarthage.health.auth.domain.Utilisateur;
 import tn.enicarthage.health.auth.repository.UtilisateurRepository;
 import tn.enicarthage.health.security.Roles;
 
-/**
- * Comptes de démonstration, un par rôle, plus un compte par service appelant. Ils sont
- * réécrits à chaque démarrage : la configuration fait foi pour les mots de passe.
- */
+
 @Configuration
 public class Comptes {
 

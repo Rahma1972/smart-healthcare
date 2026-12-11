@@ -7,7 +7,6 @@ import java.util.Set;
 import org.junit.jupiter.api.Test;
 import tn.enicarthage.health.dossier.securite.ReglesDossier;
 
-/** La table des rôles, comparée ligne à ligne à celle de la conception. */
 class ReglesDossierTest {
 
     private static final List<String> ROLES =

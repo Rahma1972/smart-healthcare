@@ -15,7 +15,6 @@ import tn.enicarthage.health.orchestrator.service.Moteur;
 import tn.enicarthage.health.orchestrator.service.PolitiqueReprise;
 import tn.enicarthage.health.orchestrator.service.ProcessusPriseEnCharge;
 
-/** Réception, files d'exécution et surveillance, avec de vrais fils d'exécution. */
 class ExecutionTest {
     private static final Duration COURT = Duration.ofMillis(20);
 

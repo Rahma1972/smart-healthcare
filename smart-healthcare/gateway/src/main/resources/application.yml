@@ -1,5 +1,4 @@
-# Point d'accès unique de la plateforme : routage et contrôle du jeton.
-# Chaque service contrôle ensuite le rôle par opération.
+
 server:
   port: 8080
 
@@ -10,7 +9,6 @@ spring:
     oauth2:
       resourceserver:
         jwt:
-          # Clé publique d'auth-service, lue au premier jeton à vérifier
           jwk-set-uri: ${AUTH_JWKS_URL:http://localhost:8081/api/auth/jwks}
   cloud:
     gateway:
@@ -20,7 +18,6 @@ spring:
             connect-timeout: 2000
             response-timeout: 10s
           default-filters:
-            # L'origine du navigateur est contrôlée ici (CORS) ; les services ne la reçoivent pas
             - RemoveRequestHeader=Origin
           routes:
             - id: authentification
@@ -32,13 +29,11 @@ spring:
               predicates:
                 - Path=/ws/**
               filters:
-                # Le WSDL annonce ainsi l'adresse de la Gateway
                 - PreserveHostHeader
             - id: portail-rest
               uri: ${ROUTE_PORTAIL:http://localhost:8083}
               predicates:
                 - Path=/api/portal/**
-            # Requêtes en HTTP et abonnements en WebSocket, à la même adresse
             - id: tableau-de-bord-graphql
               uri: ${ROUTE_TABLEAU_DE_BORD:http://localhost:8084}
               predicates:
@@ -47,7 +42,6 @@ spring:
               uri: ${ROUTE_ORCHESTRATEUR:http://localhost:8085}
               predicates:
                 - Path=/api/orchestration/**
-            # Contrats publiés (les contrats SOAP et GraphQL ont déjà leur adresse ci-dessus)
             - id: contrat-authentification
               uri: ${ROUTE_AUTH:http://localhost:8081}
               predicates:
@@ -68,7 +62,6 @@ spring:
                 - SetPath=/v3/api-docs
 
 gateway:
-  # Origines autorisées à appeler la Gateway depuis un navigateur : le client web
   origines: ${ORIGINES_WEB:http://localhost:3000}
 
 management:

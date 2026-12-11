@@ -1,10 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
-/**
- * Charge des données au montage de l'écran et à chaque rechargement.
- * « charger » reçoit un signal d'annulation logique : une réponse tardive d'un écran
- * quitté est ignorée.
- */
 export function useChargement(charger, dependances = []) {
   const [etat, setEtat] = useState({ donnees: null, erreur: null, chargement: true });
   const compteur = useRef(0);
@@ -18,7 +13,6 @@ export function useChargement(charger, dependances = []) {
     } catch (e) {
       if (numero === compteur.current) setEtat({ donnees: null, erreur: e.message, chargement: false });
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, dependances);
 
   useEffect(() => {
@@ -31,7 +25,6 @@ export function useChargement(charger, dependances = []) {
   return { ...etat, recharger };
 }
 
-/** Message d'action (succès ou erreur) à afficher sous un formulaire */
 export function useMessage() {
   const [message, setMessage] = useState(null);
   return {

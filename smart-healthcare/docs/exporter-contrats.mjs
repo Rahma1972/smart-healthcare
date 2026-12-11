@@ -1,6 +1,4 @@
-// Télécharge les contrats de chaque service à travers la Gateway et les range dans docs/contrats/.
-//   node docs/exporter-contrats.mjs            (plateforme démarrée, Gateway sur localhost:8080)
-// Le contrat gRPC est copié depuis contracts/. Aucune dépendance (Node 18 ou plus).
+
 import { mkdir, writeFile, copyFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";

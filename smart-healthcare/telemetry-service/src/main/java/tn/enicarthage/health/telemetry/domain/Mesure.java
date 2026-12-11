@@ -9,7 +9,6 @@ import jakarta.persistence.Table;
 import jakarta.persistence.UniqueConstraint;
 import java.time.Instant;
 
-/** Une mesure biométrique. Une valeur nulle signifie que le capteur ne l'a pas mesurée. */
 @Entity
 @Table(uniqueConstraints = @UniqueConstraint(columnNames = {"capteur_id", "horodatage"}),
        indexes = @Index(columnList = "patient_id, horodatage"))

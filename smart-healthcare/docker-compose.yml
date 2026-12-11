@@ -1,7 +1,4 @@
-# Toute la plateforme :  docker compose up --build
-# Deux ports seulement sont publiés : 8080 (Gateway) et 9090 (capteurs, gRPC).
-# Les secrets se règlent dans un fichier .env (modèle : .env.example) ; sans ce fichier,
-# des valeurs de démonstration sont utilisées.
+
 
 services:
   gateway:
@@ -9,7 +6,6 @@ services:
       context: .
       dockerfile: gateway/Dockerfile
     environment:
-      # Les services se joignent par leur nom sur le réseau Docker
       AUTH_JWKS_URL: http://auth-service:8081/api/auth/jwks
       ROUTE_AUTH: http://auth-service:8081
       ROUTE_DOSSIER: http://dossier-service:8082
@@ -30,7 +26,6 @@ services:
     build:
       context: ./web-client
       args:
-        # Adresse de la Gateway vue par le navigateur (pas par Docker)
         VITE_API_URL: http://localhost:8080
     ports:
       - "3000:80"
@@ -65,7 +60,6 @@ services:
       context: .
       dockerfile: portal-service/Dockerfile
     environment:
-      # Heure locale des créneaux
       TZ: Africa/Tunis
       AUTH_JWKS_URL: http://auth-service:8081/api/auth/jwks
     volumes:
@@ -78,7 +72,6 @@ services:
     environment:
       TELEMETRIE_CLE_SERVICE: ${TELEMETRIE_CLE_SERVICE:-demo-cle-service}
     ports:
-      # Publié : les capteurs à domicile se connectent à ce port
       - "9090:9090"
     volumes:
       - telemetry-data:/app/data
@@ -127,8 +120,7 @@ services:
       - telemetry-service
       - dashboard-service
 
-  # Capteur virtuel, lancé à la demande :
-  #   docker compose run --rm sensor-simulator
+
   sensor-simulator:
     build:
       context: .

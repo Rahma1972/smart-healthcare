@@ -29,7 +29,6 @@ export default function RendezVous() {
     } catch (e) {
       echec(e.message);
     }
-    // Un créneau pris par un autre patient doit disparaître de la liste
     liste.recharger();
     creneaux.recharger();
   }

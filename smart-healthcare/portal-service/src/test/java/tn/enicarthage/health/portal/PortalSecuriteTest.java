@@ -28,14 +28,12 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 import org.springframework.test.web.servlet.request.RequestPostProcessor;
 
-/** Les refus : 401 sans jeton valable, 403 quand le rôle ou le dossier ne convient pas. */
 @SpringBootTest(properties = "spring.datasource.url=jdbc:h2:mem:securite;DB_CLOSE_DELAY=-1")
 @AutoConfigureMockMvc
 class PortalSecuriteTest {
 
     @Autowired
     private MockMvc mvc;
-    /** Remplace la vérification de signature, qui demanderait auth-service. */
     @MockitoBean
     private JwtDecoder decodeur;
 

@@ -5,8 +5,6 @@ import { definirSurNonAuthentifie } from "../api/http";
 
 const CLE = "session";
 const AuthContext = createContext(null);
-
-// Le jeton reste dans sessionStorage : il disparaît à la fermeture de l'onglet.
 function lireSession() {
   try {
     const session = JSON.parse(sessionStorage.getItem(CLE));
@@ -24,7 +22,6 @@ export function AuthProvider({ children }) {
     try {
       sessionStorage.removeItem(CLE);
     } catch {
-      // stockage indisponible : la session n'était qu'en mémoire
     }
     setSession(null);
   }, []);
@@ -41,15 +38,12 @@ export function AuthProvider({ children }) {
     try {
       sessionStorage.setItem(CLE, JSON.stringify(nouvelle));
     } catch {
-      // la session reste en mémoire
     }
     setSession(nouvelle);
     return nouvelle;
   }, []);
 
   useEffect(() => definirSurNonAuthentifie(deconnexion), [deconnexion]);
-
-  // Déconnexion automatique à l'expiration du jeton
   useEffect(() => {
     if (!session) return undefined;
     const delai = Math.max(session.expireA - Date.now(), 0);

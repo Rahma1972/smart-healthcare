@@ -16,10 +16,6 @@ import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.reactive.CorsConfigurationSource;
 import org.springframework.web.cors.reactive.UrlBasedCorsConfigurationSource;
 
-/**
- * Premier contrôle : un jeton signé et non expiré est exigé, sauf pour la connexion, les
- * contrats et l'ouverture d'une connexion WebSocket.
- */
 @Configuration
 @EnableWebFluxSecurity
 public class SecuriteConfig {
@@ -27,7 +23,6 @@ public class SecuriteConfig {
     @Bean
     SecurityWebFilterChain securite(ServerHttpSecurity http) {
         return http
-                // Le jeton est dans un en-tête, jamais dans un cookie : CSRF sans objet
                 .csrf(ServerHttpSecurity.CsrfSpec::disable)
                 .cors(Customizer.withDefaults())
                 .authorizeExchange(a -> a
@@ -48,14 +43,12 @@ public class SecuriteConfig {
         regles.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
         regles.setAllowedHeaders(List.of(HttpHeaders.AUTHORIZATION, HttpHeaders.CONTENT_TYPE,
                 HttpHeaders.ACCEPT, "SOAPAction"));
-        // L'adresse d'une ressource créée est lisible par le client web
         regles.setExposedHeaders(List.of(HttpHeaders.LOCATION));
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
         source.registerCorsConfiguration("/**", regles);
         return source;
     }
 
-    /** Le WSDL et ses schémas sont le contrat public du service SOAP. */
     private static ServerWebExchangeMatcher lectureDuWsdl() {
         return echange -> {
             ServerHttpRequest requete = echange.getRequest();
@@ -68,10 +61,7 @@ public class SecuriteConfig {
         };
     }
 
-    /**
-     * Un navigateur ne peut pas ajouter d'en-tête à l'ouverture d'un WebSocket : le jeton
-     * arrive dans le premier message (connection_init), contrôlé par le tableau de bord.
-     */
+
     private static ServerWebExchangeMatcher ouvertureWebSocket() {
         return echange -> {
             ServerHttpRequest requete = echange.getRequest();

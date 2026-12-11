@@ -23,15 +23,10 @@ import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.w3c.dom.Document;
 import org.xml.sax.InputSource;
 
-/** Envoie au service les mêmes messages SOAP que ceux à rejouer dans SOAPUI. */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
         properties = "spring.datasource.url=jdbc:h2:mem:test;DB_CLOSE_DELAY=-1")
 class DossierServiceTest {
 
-    /**
-     * Remplace la vérification par auth-service : dans ces tests, le jeton est directement le
-     * nom du rôle, et « faux » représente un jeton refusé.
-     */
     @TestConfiguration
     static class JetonsDeTest {
         @Bean
@@ -156,7 +151,6 @@ class DossierServiceTest {
         assertThat(envoyer("05-consulter-historique", "SERVICE").statut()).isEqualTo(200);
     }
 
-    /** Un refus de rôle est une SOAP Fault, sans aucune donnée du dossier. */
     private boolean refusee(String message, String role) throws Exception {
         Reponse r = envoyer(message, role);
         return r.statut() == 500 && r.corps().contains("Accès refusé")
@@ -185,7 +179,6 @@ class DossierServiceTest {
     }
 
     private record Reponse(int statut, String corps) {
-        /** Texte du premier élément portant ce nom, quel que soit son espace de noms. */
         String valeur(String element) {
             try {
                 DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();

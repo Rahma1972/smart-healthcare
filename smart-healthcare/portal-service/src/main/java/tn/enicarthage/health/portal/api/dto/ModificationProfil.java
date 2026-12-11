@@ -4,7 +4,6 @@ import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
-/** PATCH : seuls les champs envoyés sont modifiés. Le nom relève du dossier certifié. */
 public record ModificationProfil(
         @Pattern(regexp = "\\+?[0-9 ]{8,20}") String telephone,
         @Email @Size(min = 3, max = 120) String email,

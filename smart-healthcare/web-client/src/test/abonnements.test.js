@@ -1,15 +1,10 @@
-// @vitest-environment node
 import { createServer } from "node:http";
 import { createRequire } from "node:module";
 import { useServer } from "graphql-ws/use/ws";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { WebSocketServer } from "ws";
 
-/**
- * Vrai échange du protocole graphql-transport-ws (celui de Spring for GraphQL) : un serveur
- * graphql-ws joue le tableau de bord et vérifie le jeton reçu dans connection_init.
- */
-// graphql existe en deux versions (ESM, CommonJS) : le serveur graphql-ws utilise la version CommonJS
+
 const { buildSchema } = createRequire(import.meta.url)("graphql");
 const schema = buildSchema(`
   type Query { vide: String }

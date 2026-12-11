@@ -11,27 +11,23 @@
   <artifactId>dashboard-service</artifactId>
 
   <dependencies>
-    <!-- Schéma GraphQL (graphql/schema.graphqls) -->
     <dependency>
       <groupId>tn.enicarthage.health</groupId>
       <artifactId>contracts</artifactId>
       <version>${project.version}</version>
     </dependency>
-    <!-- Code gRPC généré depuis telemetrie.proto -->
     <dependency>
       <groupId>tn.enicarthage.health</groupId>
       <artifactId>contracts-grpc</artifactId>
       <version>${project.version}</version>
     </dependency>
 
-    <!-- Sécurité : vérification du jeton, rôles et jeton de service -->
     <dependency>
       <groupId>tn.enicarthage.health</groupId>
       <artifactId>security-commons</artifactId>
       <version>${project.version}</version>
     </dependency>
 
-    <!-- Serveur GraphQL : HTTP (Spring MVC) et WebSocket pour les abonnements -->
     <dependency>
       <groupId>org.springframework.boot</groupId>
       <artifactId>spring-boot-starter-graphql</artifactId>
@@ -49,13 +45,11 @@
       <artifactId>spring-boot-starter-data-jpa</artifactId>
     </dependency>
 
-    <!-- Client SOAP (JAX-WS fourni par Apache CXF, comme côté serveur) -->
     <dependency>
       <groupId>org.apache.cxf</groupId>
       <artifactId>cxf-spring-boot-starter-jaxws</artifactId>
       <version>${cxf.version}</version>
     </dependency>
-    <!-- Transport du client gRPC -->
     <dependency>
       <groupId>io.grpc</groupId>
       <artifactId>grpc-netty-shaded</artifactId>

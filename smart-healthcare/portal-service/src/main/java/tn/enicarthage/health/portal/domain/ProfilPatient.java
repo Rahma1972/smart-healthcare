@@ -3,7 +3,6 @@ package tn.enicarthage.health.portal.domain;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 
-/** Coordonnées du patient. L'identifiant est celui attribué par dossier-service. */
 @Entity
 public class ProfilPatient {
     @Id
@@ -30,7 +29,6 @@ public class ProfilPatient {
         this.contactUrgence = contactUrgence;
     }
 
-    /** Mise à jour partielle : une valeur nulle laisse le champ inchangé. */
     public void modifierCoordonnees(String telephone, String email, String adresse,
                                     String ville, String contactUrgence) {
         if (telephone != null) this.telephone = telephone;

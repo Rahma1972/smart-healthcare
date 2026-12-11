@@ -9,17 +9,6 @@ import java.util.List;
 import java.util.Optional;
 import org.springframework.stereotype.Component;
 
-/**
- * Seuils de l'étape 1 (adulte). Valeurs de simulation, sans validation médicale.
- *
- * <pre>
- * Constante                 Modérée               Critique
- * Fréquence cardiaque       40-49 ou 111-130      &lt; 40 ou &gt; 130
- * SpO2                      90-93                 &lt; 90
- * Fréquence respiratoire    8-11 ou 21-29         &lt; 8 ou &gt;= 30
- * Chute                     -                     oui
- * </pre>
- */
 @Component
 public class DetecteurSeuils {
 
@@ -47,7 +36,6 @@ public class DetecteurSeuils {
         if (anomalies.isEmpty()) {
             return Optional.empty();
         }
-        // La gravité de la mesure est la plus élevée ; toutes les anomalies figurent dans le motif
         Gravite gravite = Gravite.MODEREE;
         EnumSet<TypeAnomalie> types = EnumSet.noneOf(TypeAnomalie.class);
         List<String> motifs = new ArrayList<>();

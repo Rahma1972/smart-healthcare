@@ -16,7 +16,6 @@ public class Configurations {
         return Clock.systemUTC();
     }
 
-    /** Capteurs et clés de démonstration, entièrement fictifs. */
     @Bean
     CommandLineRunner initialiser(CapteurRepository capteurs) {
         return args -> {

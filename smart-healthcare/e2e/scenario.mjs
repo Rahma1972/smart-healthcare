@@ -1,8 +1,4 @@
-// Scénario de bout en bout : tout passe par la Gateway.
-//   node e2e/scenario.mjs                 contrôles automatiques (sécurité, REST, SOAP, GraphQL, WebSocket)
-//   node e2e/scenario.mjs --alerte        ajoute l'attente d'une vraie alerte envoyée par le capteur virtuel
-// Variables : GATEWAY (défaut http://localhost:8080), DELAI_ALERTE (secondes, défaut 90).
-// Aucune dépendance : Node 18 ou plus (le contrôle WebSocket demande Node 22 ou plus).
+
 
 const GATEWAY = (process.env.GATEWAY ?? "http://localhost:8080").replace(/\/$/, "");
 const AVEC_ALERTE = process.argv.includes("--alerte");

@@ -9,7 +9,6 @@ import tn.enicarthage.health.orchestrator.domain.StatutCouverture;
 import tn.enicarthage.health.orchestrator.domain.StatutProcessus;
 import tn.enicarthage.health.orchestrator.domain.TypeIntervention;
 
-/** État d'une instance du processus ; les champs pas encore connus sont absents. */
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public record ProcessusDto(
         String alerteId,

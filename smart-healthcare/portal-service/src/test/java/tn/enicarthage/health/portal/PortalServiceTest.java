@@ -64,7 +64,6 @@ class PortalServiceTest {
         assertThat(corps(cree).at("/liens/patient").asText())
                 .isEqualTo("/api/portal/patients/PAT-0002");
 
-        // Le même créneau ne peut pas être pris deux fois
         assertThat(envoyer(post("/api/portal/rendez-vous"),
                 "{\"patientId\":\"PAT-0003\",\"creneauId\":" + premier + "}",
                 patient("PAT-0003")).getStatus())
@@ -163,7 +162,6 @@ class PortalServiceTest {
 
     @Test
     void leContratOpenApiEstPublie() throws Exception {
-        // Le contrat est public : aucun jeton
         MockHttpServletResponse r = mvc.perform(get("/v3/api-docs")).andReturn().getResponse();
         assertThat(r.getStatus()).isEqualTo(200);
         assertThat(r.getContentAsString(StandardCharsets.UTF_8))

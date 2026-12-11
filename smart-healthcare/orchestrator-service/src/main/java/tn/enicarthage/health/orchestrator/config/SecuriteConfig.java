@@ -19,7 +19,6 @@ import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.util.matcher.RequestMatcher;
 import tn.enicarthage.health.security.Jetons;
 
-/** Consultation des processus : médecin et administrateur. */
 @Configuration
 @EnableWebSecurity
 public class SecuriteConfig {
@@ -27,7 +26,6 @@ public class SecuriteConfig {
     @Bean
     SecurityFilterChain securite(HttpSecurity http) throws Exception {
         return http
-                // Le jeton est dans un en-tête, jamais dans un cookie : CSRF sans objet
                 .csrf(AbstractHttpConfigurer::disable)
                 .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(a -> a
@@ -56,8 +54,6 @@ public class SecuriteConfig {
                 .addSecurityItem(new SecurityRequirement().addList("jeton"));
     }
 
-    // Règles écrites en code : avec la servlet CXF à côté de celle de Spring MVC, un motif
-    // sous forme de texte serait ambigu
 
     private static RequestMatcher santeEtContrat() {
         return requete -> {

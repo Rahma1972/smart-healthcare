@@ -39,7 +39,6 @@ import tn.enicarthage.health.dashboard.service.IntrouvableException;
 import tn.enicarthage.health.dashboard.service.InterventionService;
 import tn.enicarthage.health.dashboard.service.PatientService;
 
-/** Règles du tableau de bord ; les trois services lus sont remplacés par des simulacres. */
 @SpringBootTest(properties = {"spring.datasource.url=jdbc:h2:mem:regles;DB_CLOSE_DELAY=-1",
         "dashboard.demo.interventions=false"})
 class DashboardServiceTest {
@@ -66,7 +65,6 @@ class DashboardServiceTest {
         suivis.findById("PAT-0099").ifPresent(suivis::delete);
     }
 
-    // ---------------------------------------------------------------- Filtrage
 
     @Test
     void sansFiltreTousLesPatientsSuivisSontRendus() {
@@ -90,7 +88,6 @@ class DashboardServiceTest {
         assertThat(patients.filtrer(new FiltrePatient(" ", "", null))).hasSize(4);
     }
 
-    // ---------------------------------------------------------------- Composition
 
     @Test
     void unServiceNEstAppeleQuUneFoisEtSeulementSiNecessaire() {
@@ -146,7 +143,6 @@ class DashboardServiceTest {
                 .isInstanceOf(RequeteInvalideException.class);
     }
 
-    // ---------------------------------------------------------------- Interventions
 
     @Test
     void uneSeuleFicheResteOuverteParPatient() {

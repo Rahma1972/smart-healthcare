@@ -6,7 +6,6 @@ import com.fasterxml.jackson.dataformat.xml.annotation.JacksonXmlProperty;
 import java.util.List;
 import java.util.function.Function;
 
-/** Représentation d'une collection de ressources. */
 @JsonRootName("liste")
 public final class Liste<T> {
     private final List<T> elements;

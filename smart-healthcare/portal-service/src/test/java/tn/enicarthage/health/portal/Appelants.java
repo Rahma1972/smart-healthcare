@@ -5,7 +5,6 @@ import static org.springframework.security.test.web.servlet.request.SecurityMock
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.test.web.servlet.request.RequestPostProcessor;
 
-/** Appelants simulés pour les tests : un jeton déjà vérifié, avec son rôle. */
 final class Appelants {
 
     private Appelants() { }

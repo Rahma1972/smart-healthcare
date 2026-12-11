@@ -4,7 +4,6 @@ import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 
-/** Capteur rattaché à un patient. Seule l'empreinte de sa clé est enregistrée. */
 @Entity
 public class Capteur {
     @Id

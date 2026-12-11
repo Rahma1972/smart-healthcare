@@ -17,10 +17,7 @@ import tn.enicarthage.health.dashboard.domain.SuiviClinique;
 import tn.enicarthage.health.dashboard.repository.InterventionRepository;
 import tn.enicarthage.health.dashboard.repository.SuiviCliniqueRepository;
 
-/**
- * Fiches d'intervention. Règle : une seule fiche ouverte par patient. Les écritures sont
- * sérialisées (une seule instance du service) pour que cette règle tienne.
- */
+
 @Service
 public class InterventionService {
     public static final String SERVICE_NON_AFFECTE = "Non affecté";
@@ -37,7 +34,6 @@ public class InterventionService {
         this.horloge = horloge;
     }
 
-    /** Crée la fiche, ou met à jour la fiche ouverte du patient. */
     public synchronized Intervention enregistrer(DemandeIntervention demande) {
         exiger(demande.patientId(), "patientId");
         exiger(demande.alerteId(), "alerteId");
@@ -56,7 +52,6 @@ public class InterventionService {
         return publier(interventions.save(fiche));
     }
 
-    /** Sans effet si la fiche est déjà clôturée. */
     public synchronized Intervention cloturer(String id) {
         Intervention fiche = interventions.findById(id).orElseThrow(
                 () -> new IntrouvableException("Intervention inconnue : " + id));
@@ -67,7 +62,6 @@ public class InterventionService {
         return publier(interventions.save(fiche));
     }
 
-    /** De la plus récemment modifiée à la plus ancienne. */
     public List<Intervention> chercher(String patientId, StatutIntervention statut) {
         return interventions.findAll(Example.of(Intervention.modele(patientId, statut)),
                 Sort.by(Sort.Direction.DESC, "modifieeLe"));
@@ -77,7 +71,6 @@ public class InterventionService {
         return misesAJour;
     }
 
-    /** Une urgence n'est jamais refusée : un patient pas encore suivi est ajouté. */
     private void suivre(String patientId, Gravite gravite) {
         if (suivis.findById(patientId).isEmpty()) {
             suivis.save(new SuiviClinique(patientId, SERVICE_NON_AFFECTE, null,

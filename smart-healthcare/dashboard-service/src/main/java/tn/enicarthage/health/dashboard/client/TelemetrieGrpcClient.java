@@ -25,10 +25,7 @@ import tn.enicarthage.health.telemetry.AlertesRequest;
 import tn.enicarthage.health.telemetry.PatientRequest;
 import tn.enicarthage.health.telemetry.TelemetrieServiceGrpc;
 
-/**
- * Client gRPC de la télémétrie : stub bloquant pour les appels unaires, stub asynchrone
- * pour les flux serveur (chapitre 7).
- */
+
 public class TelemetrieGrpcClient implements TelemetrieClient {
     private static final Metadata.Key<String> CLE_SERVICE =
             Metadata.Key.of("x-cle-service", Metadata.ASCII_STRING_MARSHALLER);
@@ -49,7 +46,6 @@ public class TelemetrieGrpcClient implements TelemetrieClient {
         try {
             return Optional.of(convertir(appel().dernieresConstantes(demande(patientId))));
         } catch (StatusRuntimeException e) {
-            // NOT_FOUND : aucune mesure reçue pour ce patient, ce n'est pas une panne
             if (e.getStatus().getCode() == Status.Code.NOT_FOUND) {
                 return Optional.empty();
             }
@@ -90,12 +86,10 @@ public class TelemetrieGrpcClient implements TelemetrieClient {
                 TelemetrieGrpcClient::convertir);
     }
 
-    /** Pont entre un flux serveur gRPC et un abonnement annulable. */
     private <M, T> Source<T> flux(
             BiConsumer<TelemetrieServiceGrpc.TelemetrieServiceStub, StreamObserver<M>> ouvrir,
             Function<M, T> conversion) {
         return (surElement, surErreur, surFin) -> {
-            // Annuler ce contexte annule l'appel : le serveur retire alors l'abonné
             Context.CancellableContext contexte = Context.ROOT.withCancellation();
             contexte.run(() -> ouvrir.accept(TelemetrieServiceGrpc.newStub(canal),
                     new StreamObserver<M>() {
@@ -120,7 +114,6 @@ public class TelemetrieGrpcClient implements TelemetrieClient {
         };
     }
 
-    /** Chaque appel unaire a sa propre échéance (deadline). */
     private TelemetrieServiceGrpc.TelemetrieServiceBlockingStub appel() {
         return TelemetrieServiceGrpc.newBlockingStub(canal)
                 .withDeadlineAfter(delai.toMillis(), TimeUnit.MILLISECONDS);
@@ -149,7 +142,6 @@ public class TelemetrieGrpcClient implements TelemetrieClient {
     }
 
     private static Alerte convertir(tn.enicarthage.health.telemetry.Alerte a) {
-        // Une gravité non reconnue est traitée comme critique, par prudence
         Gravite gravite = a.getGravite() == tn.enicarthage.health.telemetry.Gravite.MODEREE
                 ? Gravite.MODEREE : Gravite.CRITIQUE;
         return new Alerte(a.getAlerteId(), a.getPatientId(), gravite, a.getMotif(),

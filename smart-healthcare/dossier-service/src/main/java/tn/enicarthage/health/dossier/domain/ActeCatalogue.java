@@ -3,7 +3,6 @@ package tn.enicarthage.health.dossier.domain;
 import java.util.Arrays;
 import java.util.Optional;
 
-/** Catalogue des actes simulés. */
 public enum ActeCatalogue {
     CONS_GEN("CONS-GEN", "Consultation de médecine générale", LettreCle.C, 1, CategorieActe.CONSULTATION),
     CONS_CARD("CONS-CARD", "Consultation de cardiologie", LettreCle.CS, 1, CategorieActe.CONSULTATION),

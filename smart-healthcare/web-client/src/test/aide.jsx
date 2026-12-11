@@ -4,7 +4,6 @@ import { vi } from "vitest";
 import App from "../App";
 import { AuthProvider } from "../auth/AuthContext";
 
-/** Ouvre l'application à une adresse, avec une session déjà connectée (ou non). */
 export function ouvrir(chemin, session = null) {
   if (session) {
     sessionStorage.setItem(
@@ -21,7 +20,6 @@ export function ouvrir(chemin, session = null) {
   );
 }
 
-/** Réponse JSON de fetch */
 export const json = (corps, statut = 200) =>
   Promise.resolve(
     new Response(statut === 204 ? null : JSON.stringify(corps), {
@@ -30,10 +28,7 @@ export const json = (corps, statut = 200) =>
     }),
   );
 
-/**
- * Remplace fetch par une table « METHODE chemin » → réponse (ou fonction de la requête).
- * Les appels reçus sont notés dans appels.
- */
+
 export function simulerServeur(routes) {
   const appels = [];
   vi.stubGlobal(
@@ -44,7 +39,6 @@ export function simulerServeur(routes) {
       appels.push({ cle, url, options, corps: options.body ? safeJson(options.body) : undefined });
       const route = routes[cle];
       if (!route) return json({ detail: `Route non prévue : ${cle}` }, 500);
-      // Une même réponse peut servir plusieurs fois : chaque appel reçoit une copie
       return typeof route === "function" ? route(options) : route.then((reponse) => reponse.clone());
     }),
   );

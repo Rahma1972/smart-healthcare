@@ -8,7 +8,6 @@ import org.springframework.stereotype.Component;
 import tn.enicarthage.health.dashboard.client.ServiceIndisponibleException;
 import tn.enicarthage.health.dashboard.domain.RequeteInvalideException;
 
-/** Erreurs qui interrompent un abonnement : le client reçoit un message exploitable. */
 @Component
 public class SubscriptionErrorResolver extends SubscriptionExceptionResolverAdapter {
 

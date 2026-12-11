@@ -28,7 +28,6 @@ export default function Profil() {
   async function enregistrer(evenement) {
     evenement.preventDefault();
     effacer();
-    // Seuls les champs modifiés partent (PATCH) ; le serveur refuse les valeurs vides
     const modifications = {};
     for (const [nom] of CHAMPS) {
       const valeur = (formulaire[nom] ?? "").trim();

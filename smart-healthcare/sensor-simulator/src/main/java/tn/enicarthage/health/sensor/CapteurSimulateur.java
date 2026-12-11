@@ -23,24 +23,10 @@ import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicReference;
 
-/**
- * Capteur IoT virtuel.
- *
- * <ul>
- *   <li>En direct : flux bidirectionnel EnvoyerConstantes (une mesure, un accusé).</li>
- *   <li>Après une coupure : les mesures non accusées partent par le flux client
- *       SynchroniserMesures, puis le direct reprend.</li>
- * </ul>
- *
- * Options : --serveur, --capteur, --patient, --cle, --scenario
- * (normal, modere, cardiaque, respiratoire, chute, hors-ligne), --intervalle (ms),
- * --nombre (0 = sans fin).
- */
 public class CapteurSimulateur {
     private static final int CAPACITE_TAMPON = 1000;
 
     private final TelemetrieServiceGrpc.TelemetrieServiceStub stub;
-    /** Mesures envoyées ou en attente, retirées à la réception de leur accusé. */
     private final Map<Timestamp, Constante> nonAccusees = new LinkedHashMap<>();
     private final AtomicReference<Status> erreurDefinitive = new AtomicReference<>();
     private Direct direct;
@@ -54,14 +40,12 @@ public class CapteurSimulateur {
         Options options = new Options(args, Set.of(
                 "serveur", "capteur", "patient", "cle", "scenario", "intervalle", "nombre"));
         String capteur = options.texte("capteur", "CAP-0001");
-        // Par défaut, le patient et la clé de démonstration suivent le numéro du capteur
         String numero = capteur.substring(capteur.length() - 4);
         String patient = options.texte("patient", "PAT-" + numero);
         String cle = options.texte("cle", "demo-cle-capteur-" + numero);
         String serveur = options.texte("serveur", "localhost:9090");
         String scenario = options.texte("scenario", "cardiaque");
 
-        // Canal sans chiffrement, comme dans le chapitre 7 (développement uniquement)
         ManagedChannel canal = ManagedChannelBuilder.forTarget(serveur).usePlaintext().build();
         try {
             Metadata entetes = new Metadata();
@@ -82,7 +66,6 @@ public class CapteurSimulateur {
         }
     }
 
-    /** Envoie une mesure à chaque intervalle. Renvoie faux si tout n'a pas été accusé. */
     boolean suivre(ManagedChannel canal, String capteur, String patient, Scenario scenario,
                    long intervalle, int nombre) throws InterruptedException {
         Random hasard = new Random();
@@ -95,7 +78,6 @@ public class CapteurSimulateur {
                 return abandonner();
             }
         }
-        // Dernières tentatives pour livrer ce qui reste
         for (int essai = 0; essai < 10 && enAttente() > 0; essai++) {
             if (direct == null || direct.coupe) {
                 reconnecter(canal);
@@ -112,7 +94,6 @@ public class CapteurSimulateur {
                 direct.requetes.onCompleted();
                 direct.fin.await(5, TimeUnit.SECONDS);
             } catch (IllegalStateException e) {
-                // Flux coupé entre-temps
             }
         }
         synchronized (nonAccusees) {
@@ -137,7 +118,6 @@ public class CapteurSimulateur {
             try {
                 direct.requetes.onNext(mesure);
             } catch (IllegalStateException e) {
-                // Flux coupé entre-temps : la mesure reste dans le tampon
                 direct.coupe = true;
             }
         } else {
@@ -146,9 +126,7 @@ public class CapteurSimulateur {
         }
     }
 
-    /** Envoie le tampon par le flux client ; en cas de succès, rouvre le flux en direct. */
     private void reconnecter(ManagedChannel canal) throws InterruptedException {
-        // Demande une nouvelle tentative de connexion sans attendre le délai croissant
         canal.resetConnectBackoff();
         List<Constante> tampon;
         synchronized (nonAccusees) {
@@ -165,7 +143,6 @@ public class CapteurSimulateur {
 
     private Direct ouvrirDirect() {
         Direct flux = new Direct();
-        // Le stub renvoie l'observateur d'envoi ; celui passé en paramètre reçoit les accusés
         flux.requetes = stub.envoyerConstantes(new StreamObserver<Accuse>() {
             @Override
             public void onNext(Accuse accuse) {
@@ -195,7 +172,6 @@ public class CapteurSimulateur {
         return flux;
     }
 
-    /** Flux client : plusieurs mesures, une seule réponse. */
     boolean synchroniser(List<Constante> mesures) throws InterruptedException {
         CountDownLatch fin = new CountDownLatch(1);
         AtomicReference<ResumeSynchronisation> resume = new AtomicReference<>();
@@ -228,7 +204,6 @@ public class CapteurSimulateur {
                 requetes.onCompleted();
             }
         } catch (IllegalStateException e) {
-            // Flux déjà fermé : onError a été ou sera appelé
         }
         fin.await(12, TimeUnit.SECONDS);
         ResumeSynchronisation reponse = resume.get();
@@ -240,7 +215,6 @@ public class CapteurSimulateur {
         return true;
     }
 
-    /** Scénario « hors-ligne » : mesures de la dernière heure, dont trois anomalies anciennes. */
     private boolean rejouerHorsLigne(String capteur, String patient) throws InterruptedException {
         Random hasard = new Random();
         List<Constante> mesures = new ArrayList<>();
@@ -263,7 +237,6 @@ public class CapteurSimulateur {
     private void noter(Status statut) {
         System.out.println("Flux interrompu : " + statut.getCode()
                 + (statut.getDescription() == null ? "" : " - " + statut.getDescription()));
-        // Réessayer ne sert à rien si la requête elle-même est refusée
         switch (statut.getCode()) {
             case UNAUTHENTICATED, PERMISSION_DENIED, INVALID_ARGUMENT, UNIMPLEMENTED ->
                     erreurDefinitive.set(statut);
@@ -283,7 +256,6 @@ public class CapteurSimulateur {
     }
 
     private static Constante.Builder nouvelle(String capteur, String patient, Instant instant) {
-        // Précision à la milliseconde, comme au serveur : l'accusé renvoie le même horodatage
         Instant t = instant.truncatedTo(ChronoUnit.MILLIS);
         return Constante.newBuilder()
                 .setCapteurId(capteur)
@@ -297,7 +269,6 @@ public class CapteurSimulateur {
                 + "  FR " + m.getFrequenceRespiratoire() + (m.getChute() ? "  CHUTE" : "");
     }
 
-    /** État d'un flux en direct. */
     private static final class Direct {
         StreamObserver<Constante> requetes;
         volatile boolean coupe;

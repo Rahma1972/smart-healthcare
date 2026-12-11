@@ -7,7 +7,6 @@ import jakarta.persistence.Enumerated;
 import jakarta.persistence.Id;
 import java.time.Instant;
 
-/** Fiche d'intervention d'urgence affichée au médecin. */
 @Entity
 public class Intervention {
     @Id
@@ -25,7 +24,6 @@ public class Intervention {
     private StatutCouverture couverture;
     @Enumerated(EnumType.STRING)
     private StatutIntervention statut;
-    /** Identifiant du rendez-vous ou de la demande d'ambulance dans le portail. */
     private String referenceExterne;
     private Instant creeeLe;
     private Instant modifieeLe;
@@ -39,7 +37,6 @@ public class Intervention {
         appliquer(demande, maintenant);
     }
 
-    /** Remplace le contenu de la fiche ; le patient ne change jamais. */
     public void appliquer(DemandeIntervention demande, Instant maintenant) {
         alerteId = demande.alerteId();
         gravite = demande.gravite();
@@ -55,7 +52,6 @@ public class Intervention {
         modifieeLe = maintenant;
     }
 
-    /** Modèle de recherche : seuls les champs renseignés sont comparés. */
     public static Intervention modele(String patientId, StatutIntervention statut) {
         Intervention modele = new Intervention();
         modele.patientId = patientId;

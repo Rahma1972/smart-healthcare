@@ -10,10 +10,7 @@ import org.springframework.web.client.RestClientException;
 import tn.enicarthage.health.orchestrator.domain.DemandeFiche;
 import tn.enicarthage.health.orchestrator.domain.Fiche;
 
-/**
- * Client GraphQL : un seul point d'accès, requête et variables envoyées en POST
- * (chapitre 6). Les valeurs ne sont jamais concaténées dans le document.
- */
+
 public class TableauDeBordGraphQlClient implements TableauDeBordClient {
 
     static final String INTERVENTIONS = """
@@ -76,7 +73,6 @@ public class TableauDeBordGraphQlClient implements TableauDeBordClient {
         } catch (RestClientException e) {
             throw indisponible(e.getMessage(), e);
         }
-        // GraphQL répond 200 même en cas d'erreur : le champ errors doit être contrôlé
         if (reponse == null || reponse.data() == null
                 || reponse.errors() != null && !reponse.errors().isEmpty()) {
             String detail = reponse == null || reponse.errors() == null

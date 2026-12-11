@@ -4,7 +4,6 @@ import jakarta.xml.bind.annotation.XmlEnum;
 import jakarta.xml.bind.annotation.XmlEnumValue;
 import jakarta.xml.bind.annotation.XmlType;
 
-/** Apparaît dans le WSDL comme une énumération limitée à 80 et 50. */
 @XmlType(name = "tauxRemboursement")
 @XmlEnum(Integer.class)
 public enum TauxRemboursement {

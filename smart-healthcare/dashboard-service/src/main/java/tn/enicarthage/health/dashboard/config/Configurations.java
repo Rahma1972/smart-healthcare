@@ -23,7 +23,6 @@ import tn.enicarthage.health.security.JetonHttp;
 import tn.enicarthage.health.security.JetonService;
 import tn.enicarthage.health.security.JetonSoap;
 
-/** Un client par service lu, chacun avec ses délais. */
 @Configuration
 public class Configurations {
 
@@ -32,7 +31,6 @@ public class Configurations {
         return Clock.systemDefaultZone();
     }
 
-    /** Jeton de rôle SERVICE, demandé au premier appel et renouvelé avant expiration. */
     @Bean
     JetonService jetonService(RestClient.Builder constructeur,
                               @Value("${services.auth.url}") String url,
@@ -69,7 +67,6 @@ public class Configurations {
                 .build());
     }
 
-    /** Un seul canal, partagé par tous les appels ; il se connecte au premier besoin. */
     @Bean(destroyMethod = "shutdownNow")
     ManagedChannel canalTelemetrie(@Value("${services.telemetrie.adresse}") String adresse) {
         return ManagedChannelBuilder.forTarget(adresse).usePlaintext().build();

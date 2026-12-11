@@ -15,7 +15,6 @@ import tn.enicarthage.health.orchestrator.client.soap.PatientInconnuFault;
 import tn.enicarthage.health.orchestrator.domain.Couverture;
 import tn.enicarthage.health.orchestrator.domain.StatutCouverture;
 
-/** Traduction des réponses SOAP en couverture, avec un faux port. */
 class DossierSoapClientTest {
     private static final LocalDate DATE = LocalDate.of(2026, 11, 29);
 

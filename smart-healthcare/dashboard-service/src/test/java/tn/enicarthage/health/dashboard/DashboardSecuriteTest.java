@@ -21,7 +21,6 @@ import tn.enicarthage.health.dashboard.client.PortailClient;
 import tn.enicarthage.health.dashboard.client.TelemetrieClient;
 import tn.enicarthage.health.dashboard.domain.DossierPatient;
 
-/** Le rôle est contrôlé champ par champ ; un champ refusé n'appelle aucun service. */
 @SpringBootTest(properties = {"spring.datasource.url=jdbc:h2:mem:securite;DB_CLOSE_DELAY=-1",
         "dashboard.demo.interventions=false"})
 @AutoConfigureGraphQlTester
@@ -70,7 +69,6 @@ class DashboardSecuriteTest {
                 .path("patient.historiqueSoins").valueIsNull()
                 .path("patient.traitementEnCours").valueIsNull();
 
-        // Les services protégés n'ont pas été interrogés
         verify(dossiers).dossier("PAT-0001");
         verifyNoInteractions(portail);
     }

@@ -1,0 +1,68 @@
+syntax = "proto3";
+
+package telemetrie.v1;
+
+option java_package = "tn.enicarthage.health.telemetry";
+option java_multiple_files = true;
+
+import "google/protobuf/timestamp.proto";
+
+service TelemetrieService {
+  // Flux bidirectionnel : capteur en direct
+  rpc EnvoyerConstantes (stream Constante) returns (stream Accuse);
+  // Flux client : mesures stockées hors ligne
+  rpc SynchroniserMesures (stream Constante) returns (ResumeSynchronisation);
+  // Flux serveur : orchestrateur et tableau de bord
+  rpc SAbonnerAlertes (AbonnementRequest) returns (stream Alerte);
+  rpc SuivreConstantes (PatientRequest) returns (stream Constante);
+  // Appels unaires
+  rpc AcquitterAlerte (AcquittementRequest) returns (AcquittementResponse);
+  rpc DernieresConstantes (PatientRequest) returns (Constante);
+  rpc AlertesRecentes (AlertesRequest) returns (AlertesResponse);
+}
+
+enum Gravite {
+  GRAVITE_INCONNUE = 0;
+  MODEREE = 1;
+  CRITIQUE = 2;
+}
+
+// "optional" distingue une mesure absente d'une valeur égale à 0
+message Constante {
+  string capteur_id = 1;
+  string patient_id = 2;
+  optional int32 frequence_cardiaque = 3;
+  optional int32 spo2 = 4;
+  optional int32 frequence_respiratoire = 5;
+  bool chute = 6;
+  google.protobuf.Timestamp horodatage = 7;
+}
+
+message Accuse {
+  google.protobuf.Timestamp horodatage = 1;
+  optional string alerte_id = 2;
+}
+
+message ResumeSynchronisation {
+  int32 mesures_recues = 1;
+  int32 anomalies_detectees = 2;
+}
+
+message AbonnementRequest {
+  string abonne = 1;
+  bool rejouer_non_acquittees = 2;
+}
+
+message Alerte {
+  string alerte_id = 1;
+  string patient_id = 2;
+  Gravite gravite = 3;
+  string motif = 4;
+  Constante mesure = 5;
+}
+
+message AcquittementRequest { string alerte_id = 1; }
+message AcquittementResponse { bool acquittee = 1; }
+message PatientRequest { string patient_id = 1; }
+message AlertesRequest { string patient_id = 1; int32 limite = 2; }
+message AlertesResponse { repeated Alerte alertes = 1; }

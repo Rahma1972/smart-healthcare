@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"
+           xmlns:fs="http://healthcare.enicarthage.tn/feuille/v1"
+           targetNamespace="http://healthcare.enicarthage.tn/feuille/v1"
+           elementFormDefault="qualified">
+
+  <!-- Types simples obtenus par restriction (facettes) -->
+  <xs:simpleType name="numeroType">
+    <xs:restriction base="xs:string"><xs:pattern value="FS-[0-9]{4}-[0-9]{6}"/></xs:restriction>
+  </xs:simpleType>
+  <xs:simpleType name="patientIdType">
+    <xs:restriction base="xs:string"><xs:pattern value="PAT-[0-9]{4}"/></xs:restriction>
+  </xs:simpleType>
+  <xs:simpleType name="medecinIdType">
+    <xs:restriction base="xs:string"><xs:pattern value="MED-[0-9]{4}"/></xs:restriction>
+  </xs:simpleType>
+  <xs:simpleType name="matriculeCnamType">
+    <xs:restriction base="xs:string"><xs:pattern value="CNAM-[0-9]{8}"/></xs:restriction>
+  </xs:simpleType>
+  <xs:simpleType name="codeVignetteType">
+    <xs:restriction base="xs:string"><xs:pattern value="VIG-[0-9]{6}"/></xs:restriction>
+  </xs:simpleType>
+  <xs:simpleType name="lettreCleType">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="C"/>
+      <xs:enumeration value="CS"/>
+      <xs:enumeration value="V"/>
+      <xs:enumeration value="K"/>
+      <xs:enumeration value="KC"/>
+      <xs:enumeration value="B"/>
+      <xs:enumeration value="Z"/>
+    </xs:restriction>
+  </xs:simpleType>
+  <xs:simpleType name="coefficientType">
+    <xs:restriction base="xs:int">
+      <xs:minInclusive value="1"/>
+      <xs:maxInclusive value="500"/>
+    </xs:restriction>
+  </xs:simpleType>
+  <xs:simpleType name="tauxType">
+    <xs:restriction base="xs:int">
+      <xs:enumeration value="80"/>
+      <xs:enumeration value="50"/>
+    </xs:restriction>
+  </xs:simpleType>
+  <xs:simpleType name="montantType">
+    <xs:restriction base="xs:decimal">
+      <xs:minInclusive value="0"/>
+      <xs:fractionDigits value="3"/>
+    </xs:restriction>
+  </xs:simpleType>
+  <xs:simpleType name="priseEnChargeType">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="PUBLIQUE"/>
+      <xs:enumeration value="PRIVEE"/>
+      <xs:enumeration value="REMBOURSEMENT"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <!-- Types complexes -->
+  <xs:complexType name="acteType">
+    <xs:sequence>
+      <xs:element name="code" type="xs:string"/>
+      <xs:element name="lettreCle" type="fs:lettreCleType"/>
+      <xs:element name="coefficient" type="fs:coefficientType"/>
+      <!-- Absent quand aucun droit n'est ouvert -->
+      <xs:element name="tauxRemboursement" type="fs:tauxType" minOccurs="0"/>
+      <xs:element name="montant" type="fs:montantType"/>
+      <xs:element name="partCnam" type="fs:montantType"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:element name="feuilleDeSoins">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="patientId" type="fs:patientIdType"/>
+        <xs:element name="matriculeCnam" type="fs:matriculeCnamType"/>
+        <xs:element name="codeVignette" type="fs:codeVignetteType"/>
+        <xs:element name="medecinId" type="fs:medecinIdType"/>
+        <xs:element name="dateSoin" type="xs:date"/>
+        <xs:element name="priseEnCharge" type="fs:priseEnChargeType" minOccurs="0"/>
+        <xs:element name="actes">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="acte" type="fs:acteType" maxOccurs="unbounded"/>
+            </xs:sequence>
+          </xs:complexType>
+        </xs:element>
+        <xs:element name="totaux">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="montantTotal" type="fs:montantType"/>
+              <xs:element name="partCnam" type="fs:montantType"/>
+              <xs:element name="resteACharge" type="fs:montantType"/>
+            </xs:sequence>
+          </xs:complexType>
+        </xs:element>
+      </xs:sequence>
+      <xs:attribute name="numero" type="fs:numeroType" use="required"/>
+    </xs:complexType>
+  </xs:element>
+</xs:schema>

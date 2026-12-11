@@ -1,0 +1,12 @@
+<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/"
+                  xmlns:dos="http://healthcare.enicarthage.tn/dossier/v1">
+  <soapenv:Header/>
+  <soapenv:Body>
+    <dos:comparerGaranties>
+      <patientId>PAT-0003</patientId>
+      <codeActe>ECG</codeActe>
+      <priseEnChargeA>PUBLIQUE</priseEnChargeA>
+      <priseEnChargeB>REMBOURSEMENT</priseEnChargeB>
+    </dos:comparerGaranties>
+  </soapenv:Body>
+</soapenv:Envelope>

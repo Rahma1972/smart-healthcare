@@ -1,0 +1,150 @@
+# Toute la plateforme :  docker compose up --build
+# Deux ports seulement sont publiés : 8080 (Gateway) et 9090 (capteurs, gRPC).
+# Les secrets se règlent dans un fichier .env (modèle : .env.example) ; sans ce fichier,
+# des valeurs de démonstration sont utilisées.
+
+services:
+  gateway:
+    build:
+      context: .
+      dockerfile: gateway/Dockerfile
+    environment:
+      # Les services se joignent par leur nom sur le réseau Docker
+      AUTH_JWKS_URL: http://auth-service:8081/api/auth/jwks
+      ROUTE_AUTH: http://auth-service:8081
+      ROUTE_DOSSIER: http://dossier-service:8082
+      ROUTE_PORTAIL: http://portal-service:8083
+      ROUTE_TABLEAU_DE_BORD: http://dashboard-service:8084
+      ROUTE_ORCHESTRATEUR: http://orchestrator-service:8085
+      ORIGINES_WEB: http://localhost:3000
+    ports:
+      - "8080:8080"
+    depends_on:
+      - auth-service
+      - dossier-service
+      - portal-service
+      - dashboard-service
+      - orchestrator-service
+
+  web-client:
+    build:
+      context: ./web-client
+      args:
+        # Adresse de la Gateway vue par le navigateur (pas par Docker)
+        VITE_API_URL: http://localhost:8080
+    ports:
+      - "3000:80"
+    depends_on:
+      - gateway
+
+  auth-service:
+    build:
+      context: .
+      dockerfile: auth-service/Dockerfile
+    environment:
+      AUTH_MDP_PATIENT: ${AUTH_MDP_PATIENT:-patient-demo}
+      AUTH_MDP_MEDECIN: ${AUTH_MDP_MEDECIN:-medecin-demo}
+      AUTH_MDP_INFIRMIER: ${AUTH_MDP_INFIRMIER:-infirmier-demo}
+      AUTH_MDP_ADMIN: ${AUTH_MDP_ADMIN:-admin-demo}
+      ORCHESTRATEUR_SECRET: ${ORCHESTRATEUR_SECRET:-demo-secret-orchestrateur}
+      TABLEAU_DE_BORD_SECRET: ${TABLEAU_DE_BORD_SECRET:-demo-secret-tableau-de-bord}
+    volumes:
+      - auth-data:/app/data
+
+  dossier-service:
+    build:
+      context: .
+      dockerfile: dossier-service/Dockerfile
+    environment:
+      AUTH_JWKS_URL: http://auth-service:8081/api/auth/jwks
+    volumes:
+      - dossier-data:/app/data
+
+  portal-service:
+    build:
+      context: .
+      dockerfile: portal-service/Dockerfile
+    environment:
+      # Heure locale des créneaux
+      TZ: Africa/Tunis
+      AUTH_JWKS_URL: http://auth-service:8081/api/auth/jwks
+    volumes:
+      - portal-data:/app/data
+
+  telemetry-service:
+    build:
+      context: .
+      dockerfile: telemetry-service/Dockerfile
+    environment:
+      TELEMETRIE_CLE_SERVICE: ${TELEMETRIE_CLE_SERVICE:-demo-cle-service}
+    ports:
+      # Publié : les capteurs à domicile se connectent à ce port
+      - "9090:9090"
+    volumes:
+      - telemetry-data:/app/data
+
+  dashboard-service:
+    build:
+      context: .
+      dockerfile: dashboard-service/Dockerfile
+    environment:
+      TZ: Africa/Tunis
+      DOSSIER_URL: http://dossier-service:8082/ws/dossier
+      PORTAIL_URL: http://portal-service:8083
+      TELEMETRIE_ADRESSE: telemetry-service:9090
+      TELEMETRIE_CLE_SERVICE: ${TELEMETRIE_CLE_SERVICE:-demo-cle-service}
+      AUTH_URL: http://auth-service:8081
+      AUTH_JWKS_URL: http://auth-service:8081/api/auth/jwks
+      TABLEAU_DE_BORD_SECRET: ${TABLEAU_DE_BORD_SECRET:-demo-secret-tableau-de-bord}
+    volumes:
+      - dashboard-data:/app/data
+    depends_on:
+      - auth-service
+      - dossier-service
+      - portal-service
+      - telemetry-service
+
+  orchestrator-service:
+    build:
+      context: .
+      dockerfile: orchestrator-service/Dockerfile
+    environment:
+      TZ: Africa/Tunis
+      DOSSIER_URL: http://dossier-service:8082/ws/dossier
+      PORTAIL_URL: http://portal-service:8083
+      TABLEAU_DE_BORD_URL: http://dashboard-service:8084/graphql
+      TELEMETRIE_ADRESSE: telemetry-service:9090
+      TELEMETRIE_CLE_SERVICE: ${TELEMETRIE_CLE_SERVICE:-demo-cle-service}
+      AUTH_URL: http://auth-service:8081
+      AUTH_JWKS_URL: http://auth-service:8081/api/auth/jwks
+      ORCHESTRATEUR_SECRET: ${ORCHESTRATEUR_SECRET:-demo-secret-orchestrateur}
+    volumes:
+      - orchestrator-data:/app/data
+    depends_on:
+      - auth-service
+      - dossier-service
+      - portal-service
+      - telemetry-service
+      - dashboard-service
+
+  # Capteur virtuel, lancé à la demande :
+  #   docker compose run --rm sensor-simulator
+  sensor-simulator:
+    build:
+      context: .
+      dockerfile: sensor-simulator/Dockerfile
+    profiles: ["simulation"]
+    environment:
+      SIM_SERVEUR: telemetry-service:9090
+      SIM_CAPTEUR: CAP-0001
+      SIM_SCENARIO: cardiaque
+    depends_on:
+      - telemetry-service
+
+volumes:
+  auth-data:
+  dossier-data:
+  portal-data:
+  telemetry-data:
+  dashboard-data:
+  orchestrator-data:

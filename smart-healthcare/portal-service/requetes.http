@@ -1,0 +1,117 @@
+# Exemples d'appels pour le client HTTP d'IntelliJ IDEA Ultimate.
+# 1) Démarrer AuthApplication et PortalApplication.
+# 2) Lancer d'abord les connexions : chaque jeton est mémorisé sous le nom du compte.
+# Avec un autre outil : copier le jeton reçu à la place de {{patient}}, {{medecin}}...
+# Postman peut aussi importer http://localhost:8083/v3/api-docs
+@base = http://localhost:8083/api/portal
+
+### Connexion patient
+POST http://localhost:8081/api/auth/login
+Content-Type: application/json
+
+{"identifiant": "patient", "motDePasse": "patient-demo"}
+
+> {% client.global.set("patient", response.body.jeton); %}
+
+### Connexion medecin
+POST http://localhost:8081/api/auth/login
+Content-Type: application/json
+
+{"identifiant": "medecin", "motDePasse": "medecin-demo"}
+
+> {% client.global.set("medecin", response.body.jeton); %}
+
+### Connexion infirmier
+POST http://localhost:8081/api/auth/login
+Content-Type: application/json
+
+{"identifiant": "infirmier", "motDePasse": "infirmier-demo"}
+
+> {% client.global.set("infirmier", response.body.jeton); %}
+
+### Connexion admin
+POST http://localhost:8081/api/auth/login
+Content-Type: application/json
+
+{"identifiant": "admin", "motDePasse": "admin-demo"}
+
+> {% client.global.set("admin", response.body.jeton); %}
+
+### Connexion orchestrateur
+POST http://localhost:8081/api/auth/login
+Content-Type: application/json
+
+{"identifiant": "orchestrateur", "motDePasse": "demo-secret-orchestrateur"}
+
+> {% client.global.set("orchestrateur", response.body.jeton); %}
+
+
+### 1. Créneaux disponibles (relever un identifiant « id »)
+GET {{base}}/creneaux?medecinId=MED-0001
+Authorization: Bearer {{patient}}
+
+### 2. Réserver : remplacer 1 par un identifiant libre
+POST {{base}}/rendez-vous
+Authorization: Bearer {{patient}}
+Content-Type: application/json
+
+{"patientId": "PAT-0001", "creneauId": 1, "motif": "Contrôle de tension"}
+
+### 3. Rendez-vous du patient
+GET {{base}}/rendez-vous?patientId=PAT-0001
+Authorization: Bearer {{patient}}
+
+### 4. Modifier : adapter l'URI et le créneau
+PUT {{base}}/rendez-vous/1
+Authorization: Bearer {{patient}}
+Content-Type: application/json
+
+{"creneauId": 2, "motif": "Reporté"}
+
+### 5. Annuler
+DELETE {{base}}/rendez-vous/1
+Authorization: Bearer {{patient}}
+
+### 6. Urgence : premier créneau libre (rejouer donne 200 et le même rendez-vous)
+POST {{base}}/rendez-vous
+Authorization: Bearer {{orchestrateur}}
+Content-Type: application/json
+
+{"patientId": "PAT-0002", "alerteId": "ALT-DEMO-1", "motif": "SpO2 basse"}
+
+### 7. Profil en XML
+GET {{base}}/patients/PAT-0001
+Authorization: Bearer {{patient}}
+Accept: application/xml
+
+### 8. Modifier les coordonnées
+PATCH {{base}}/patients/PAT-0001
+Authorization: Bearer {{patient}}
+Content-Type: application/json
+
+{"telephone": "+216 22 111 222", "ville": "Ariana"}
+
+### 9. Ordonnances
+GET {{base}}/patients/PAT-0001/ordonnances
+Authorization: Bearer {{patient}}
+
+### 10. Demander une ambulance
+POST {{base}}/ambulances
+Authorization: Bearer {{medecin}}
+Content-Type: application/json
+
+{"patientId": "PAT-0001", "alerteId": "ALT-DEMO-2", "motif": "Chute détectée"}
+
+### 11. Faire avancer le statut : adapter l'URI
+PATCH {{base}}/ambulances/1
+Authorization: Bearer {{infirmier}}
+Content-Type: application/json
+
+{"statut": "EN_ROUTE"}
+
+### 12. Ouvrir un créneau
+POST {{base}}/creneaux
+Authorization: Bearer {{admin}}
+Content-Type: application/json
+
+{"medecinId": "MED-0002", "debut": "2027-03-01T09:00:00", "dureeMinutes": 30}

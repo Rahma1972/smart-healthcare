@@ -1,0 +1,11 @@
+<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/"
+                  xmlns:dos="http://healthcare.enicarthage.tn/dossier/v1">
+  <soapenv:Header/>
+  <soapenv:Body>
+    <dos:verifierDroitsCNAM>
+      <patientId>PAT-0001</patientId>
+      <codeActe>ECG</codeActe>
+      <dateSoin>20/11/2026</dateSoin>
+    </dos:verifierDroitsCNAM>
+  </soapenv:Body>
+</soapenv:Envelope>

@@ -1,0 +1,16 @@
+<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/"
+                  xmlns:dos="http://healthcare.enicarthage.tn/dossier/v1">
+  <soapenv:Header/>
+  <soapenv:Body>
+    <dos:emettreFeuilleDeSoins>
+      <patientId>PAT-0001</patientId>
+      <medecinId>MED-0001</medecinId>
+      <dateSoin>2026-11-20</dateSoin>
+      <acte>
+        <code>ECG</code>
+        <lettreCle>XX</lettreCle>
+        <coefficient>12</coefficient>
+      </acte>
+    </dos:emettreFeuilleDeSoins>
+  </soapenv:Body>
+</soapenv:Envelope>

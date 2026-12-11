@@ -1,0 +1,106 @@
+type Query {
+  patient(id: ID!): Patient
+  patients(filtre: FiltrePatient): [Patient!]!
+  interventions(patientId: ID, statut: StatutIntervention): [Intervention!]!
+}
+
+type Mutation {
+  # Crée la fiche ou met à jour la fiche ouverte du patient
+  enregistrerIntervention(input: InterventionInput!): Intervention!
+  cloturerIntervention(id: ID!): Intervention!
+}
+
+type Subscription {
+  alerteRecue: Alerte!
+  constantes(patientId: ID!): Constante!
+  interventionMiseAJour: Intervention!
+}
+
+# Les champs lus dans un autre service sont nullables : si ce service est arrêté, ils valent
+# null (avec une erreur) et le reste de la fiche s'affiche
+type Patient {
+  # Suivi clinique, propre au tableau de bord
+  id: ID!
+  serviceHospitalier: String!
+  pathologie: String
+  niveauRisque: NiveauRisque!
+  # Dossier certifié (service SOAP)
+  nom: String
+  prenom: String
+  dateNaissance: String
+  groupeSanguin: String
+  allergies: [String!]
+  antecedents: [String!]
+  historiqueSoins(depuis: String, limite: Int = 10): [Acte!]
+  # Portail patient (service REST)
+  telephone: String
+  adresse: String
+  ville: String
+  contactUrgence: String
+  traitementEnCours: [Prescription!]
+  # Télémétrie (service gRPC)
+  dernieresConstantes: Constante
+  alertesRecentes(limite: Int = 5): [Alerte!]
+}
+type Constante {
+  patientId: ID!
+  frequenceCardiaque: Int
+  spo2: Int
+  frequenceRespiratoire: Int
+  chute: Boolean!
+  horodatage: String!
+}
+
+type Alerte {
+  id: ID!
+  patientId: ID!
+  gravite: Gravite!
+  motif: String!
+  mesure: Constante
+}
+
+type Prescription {
+  id: ID!
+  medicament: String!
+  posologie: String!
+  dateFin: String
+}
+
+type Acte {
+  code: String!
+  libelle: String!
+  date: String!
+}
+
+type Intervention {
+  id: ID!
+  patient: Patient!
+  alerteId: ID!
+  gravite: Gravite!
+  type: TypeIntervention!
+  couverture: StatutCouverture!
+  statut: StatutIntervention!
+  referenceExterne: ID
+}
+
+input FiltrePatient {
+  serviceHospitalier: String
+  pathologie: String
+  niveauRisque: NiveauRisque
+}
+
+input InterventionInput {
+  patientId: ID!
+  alerteId: ID!
+  gravite: Gravite!
+  type: TypeIntervention!
+  couverture: StatutCouverture!
+  statut: StatutIntervention!
+  referenceExterne: ID
+}
+
+enum NiveauRisque { FAIBLE MODERE ELEVE }
+enum Gravite { MODEREE CRITIQUE }
+enum TypeIntervention { AMBULANCE RENDEZ_VOUS }
+enum StatutCouverture { VALIDEE A_REGULARISER }
+enum StatutIntervention { OUVERTE INCOMPLETE CLOTUREE }

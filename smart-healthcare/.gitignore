@@ -5,3 +5,6 @@ node_modules/
 *.iml
 .vscode/
 .env
+
+.idea/
+*.iml
